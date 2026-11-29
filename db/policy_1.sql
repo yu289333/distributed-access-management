@@ -8,7 +8,12 @@ create table policy (
     comment text,
     provider text,
     provider_detail text,
-    "operator_onChildren" setOperator not null default 'AND',
+    "operator_onChildren" setOperator not null default 'AND'
+    setDefinition_id integer default null references setDefinition(id)
+    }
+
+create table setDefinition (
+    id  serial primary key,
     condition_raw text,
     condition_cel text,
     condition_json jsonb,
