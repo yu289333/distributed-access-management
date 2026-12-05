@@ -30,6 +30,7 @@ The parsers and database writer are separate:
 | `src/tree.py` | `make_node`, `validate_tree`, `canonicalize`, `strip_database_ids` | Construct, validate, and reduce any provider's tree. |
 | `src/postgres/store.py` | `insert_policy_tree`, `write_policy_tree` | Persist a tree. |
 | `src/postgres/export.py` | `load_policy_tree` | Read one tree back. |
+| `src/compare.py` | `compare`, `equivalent`, `subset` | Compare trees as Boolean functions over leaf atoms. |
 
 The parsers accept a JSON string or Python dictionary and return an independent
 dictionary tree. Every node contains the columns `name`, `display_name`,
@@ -332,6 +333,25 @@ negations. Rewrites operate on Boolean values over opaque predicates. The
 reduced form retains root source text and protects nodes with explicit
 positions. Use the original tree for emission, since a Boolean reduction
 can eliminate source rules and their metadata.
+
+### Comparing two policies
+
+`compare(a, b)` treats each leaf as an atom and compares the Boolean structure
+with a reduced ordered BDD. It returns `equivalent`, `a_subset_b`, `b_subset_a`,
+`different` with a counterexample, or `unknown` when the atom sets differ or a
+budget is exceeded. Leaves are matched by provider, detail, and normalized
+expression; implications between different leaf predicates are not checked yet
+(that needs a theory solver).
+
+```sh
+python -m src.compare left-tree.json right-tree.json
+python -m src.compare left-tree.json right-tree.json --atom-limit 32
+```
+
+Exit status is 0 for an equivalent or one-way subset result, 1 for a
+counterexample, and 2 for `unknown`. The checker does not require a unique
+minimal tree; `--atom-limit` (default 24) and `--node-limit` (default 200000)
+bound the search.
 
 The two hand-drawn row layouts under `examples/sketches/` are documentation, not
 parsed input: they use unquoted keys and nested blocks without keys, so they are
