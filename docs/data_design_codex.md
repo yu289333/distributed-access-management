@@ -1,6 +1,6 @@
 # Policy conversion, editing and comparison
 
-**Status** — Proposed design for the [policy sharing requirements](../requirements.md). This proposal builds on the editable tree and separate comparison representation in [Antigravity’s design](../data_design_gemini.md).
+**Status** — Proposed design for the [policy sharing requirements](requirements.md). This proposal builds on the editable tree and separate comparison representation in [Antigravity’s design](data_design_gemini.md).
 
 ## 1. What a successful conversion means
 
@@ -39,7 +39,7 @@ The source tree remains authoritative for editing. The editor can display a redu
 
 ## 3. Editable data model
 
-Use three principal tables. The following describes the proposed contract for a future schema migration from the [current draft](../../db/policy_1.sql).
+Use three principal tables. The following describes the proposed contract for a future schema migration from the [current draft](../db/policy_1.sql).
 
 | Table | Core fields | Responsibility |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ Return a derived tree with source references. Reduce only within pure set expres
 4. Keep candidates with the fewest non-leaf nodes. Group them by root operator. Within each group rooted at `AND` or `OR`, keep those with the fewest immediate children. Across all survivors, prefer smaller depth and then the smallest structural key. Sort commutative children by their structural keys.
 5. Repeat cleanup until stable. Orient each rewrite in one direction and test that a second reduction yields the same tree.
 
-The operator-count guard refines the [original child-count preference](../requirements.md#3-canonical-tree-ideas). It prevents `AND(A, B)` from expanding into `NOT(OR(NOT(A), NOT(B)))` merely to obtain one root child.
+The operator-count guard refines the [original child-count preference](requirements.md#3-canonical-tree-ideas). It prevents `AND(A, B)` from expanding into `NOT(OR(NOT(A), NOT(B)))` merely to obtain one root child.
 
 | Candidate | Operators | Root children | Depth |
 | --- | ---: | ---: | ---: |
