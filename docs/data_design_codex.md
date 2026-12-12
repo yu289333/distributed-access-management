@@ -114,7 +114,7 @@ Return a derived tree with source references. Reduce only within pure set expres
 4. Keep candidates with the fewest non-leaf nodes. Group them by root operator. Within each group rooted at `AND` or `OR`, keep those with the fewest immediate children. Across all survivors, prefer smaller depth and then the smallest structural key. Sort commutative children by their structural keys.
 5. Repeat cleanup until stable. Orient each rewrite in one direction and test that a second reduction yields the same tree.
 
-The operator-count guard refines the [original child-count preference](requirements.md#3-canonical-tree-ideas). It prevents `AND(A, B)` from expanding into `NOT(OR(NOT(A), NOT(B)))` merely to obtain one root child.
+The operator-count guard refines the [original child-count preference](requirements261211.md#3-canonical-tree-ideas). It prevents `AND(A, B)` from expanding into `NOT(OR(NOT(A), NOT(B)))` merely to obtain one root child.
 
 | Candidate | Operators | Root children | Depth |
 | --- | ---: | ---: | ---: |
