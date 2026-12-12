@@ -106,6 +106,23 @@ Layer 2 is used for equivalence, subset, drift, risk, and the compliance part of
 behavior detection. It is cached by `(policy revision, vocabulary version,
 atom order)` and can always be rebuilt.
 
+**Layer 1 to Layer 2:**
+
+```mermaid
+flowchart LR
+    SRC[Provider JSON] --> P[Parser]
+    P --> L1[Layer 1 editable tree]
+    L1 <--> DB[(PostgreSQL)]
+    L1 <--> ED[Editor]
+    L1 --> EM[Emitter] --> OUT[Provider JSON]
+    L1 --> C[Compiler]
+    C --> AR[AtomRegistry]
+    C --> AD[(allow, deny)]
+    AD --> BDD[ROBDD]
+    BDD --> CMP[compare / verify]
+    L1 --> RS[risk scan]
+```
+
 ### 4.3 Intent evidence and candidates
 
 ```python
@@ -207,6 +224,42 @@ normalization, not during generation.
 Voting is allowed only inside an equivalence class. Different classes are a
 dispute, not a minority vote to be averaged away.
 
+**Cross-model cluster graph:**
+
+```mermaid
+flowchart LR
+    C1["Cluster A<br/>3 models"] -->|subset| C2["Cluster B<br/>1 model"]
+    C1 -->|different| C3["Cluster C<br/>1 model"]
+    C2 -->|different| C3
+    C1 -.->|click to inspect| D[Tree diff A vs B]
+```
+
+The graph is intentionally small: one node per equivalence class, not one node
+per model. Clicking a node opens the tree diff.
+
+**Tree diff inside a dispute:**
+
+```mermaid
+flowchart TB
+    subgraph Consensus
+        R1[OR root]
+        A1[Allow statement]
+        A2[Allow statement]
+        R1 --> A1
+        R1 --> A2
+    end
+    subgraph Dissent
+        R2[OR root]
+        B1[Allow statement]
+        B2["Allow statement<br/>+ MFA condition"]
+        R2 --> B1
+        R2 --> B2
+    end
+    A2 -.->|changed| B2
+    classDef changed fill:#fee2e2,stroke:#ef4444,stroke-width:2px;
+    class B2 changed;
+```
+
 ### 5.4 Synthesis and verification
 
 Synthesis has three modes, in increasing cost:
@@ -244,6 +297,20 @@ The overall design adds two requirements:
 2. **Conversion honesty**: any cross-provider output carries a report with
    `exact`, `broader`, `narrower`, `incomparable`, `unsupported`, or `unknown`,
    with source paths.
+
+**Policy pipeline:**
+
+```mermaid
+flowchart LR
+    INT[Intent spec] --> SYN[Synthesis]
+    SYN --> L1[Layer 1 tree]
+    L1 --> L2[Layer 2 IR]
+    L2 --> VER[Verify: examples + BDD/SMT]
+    VER --> RISK[Risk scan + semantic diff]
+    RISK --> EMIT[Emit provider policy]
+    L1 --> EMIT
+    EMIT --> REPORT[Conversion report]
+```
 
 ## 7. Behavior plane
 
@@ -297,6 +364,41 @@ A `review` verdict means the evidence is sufficient to ask a human, not that the
 behavior is proven malicious. An `unknown` verdict means evidence is missing or
 the model could not decide; it must not be collapsed into `allow`.
 
+**Behavior evidence flow:**
+
+```mermaid
+flowchart TD
+    LOGS[Audit logs] --> N[Normalize]
+    N --> E[AuditEvent + identity/resource context]
+    E --> C[Compliance]
+    E --> R[Reasonableness]
+    L2[Policy Layer 2] --> C
+    INT[Intent spec] --> C
+    C --> EV[Behavior evidence]
+    R --> EV
+    EV --> JEV[JEV]
+    JEV --> V[Verdict + confidence]
+    V --> T[Human triage]
+    T --> F[Feedback / labels]
+    F --> R
+```
+
+**JEV verdict flow:**
+
+```mermaid
+flowchart LR
+    E[Evidence] --> J[JEV]
+    J --> A[allow]
+    J --> M[allow_with_monitoring]
+    J --> R[review]
+    J --> D[deny]
+    J --> U[unknown]
+    R --> H[Human review]
+    H --> A
+    H --> D
+    H --> U
+```
+
 ## 8. Agent-human UX
 
 The agent's job is to reduce the time to the point, not to produce more text.
@@ -343,6 +445,28 @@ A single card answers:
 - Keep an undo path; agent changes are proposals until accepted.
 - Do not auto-apply policies or auto-close alerts.
 
+**Agent-human interaction sequence:**
+
+```mermaid
+sequenceDiagram
+    actor Human
+    participant Agent
+    participant Models
+    participant Policy
+    participant JEV
+    Human->>Agent: intent, documents, samples
+    Agent->>Models: independent drafts
+    Models-->>Agent: intent and policy candidates
+    Agent->>Agent: compile Layer 2, cluster, tree diff
+    Agent-->>Human: summary, disputes, tree diff
+    Human->>Agent: accept, edit, or ask
+    Agent->>Policy: synthesize and verify
+    Policy-->>Agent: Layer 1 tree and report
+    Agent-->>Human: target policy diff
+    Human->>JEV: approve intent and policy evidence
+    JEV-->>Human: verdict, confidence, reasons
+```
+
 ## 9. Storage and versioning
 
 Layer 1 uses the tables proposed in the data designs. The evidence plane needs
@@ -356,6 +480,19 @@ additional derived tables:
 | `audit_event` | normalized event |
 | `behavior_finding` | compliance/reasonableness finding |
 | `decision` | JEV verdict, confidence, reasons, obligations |
+
+**Policy and evidence relationships:**
+
+```mermaid
+erDiagram
+    policy_document ||--o{ policy_node : contains
+    set_definition ||--o{ policy_node : defines
+    intent_evidence ||--o{ intent_candidate : supports
+    intent_candidate ||--o{ policy_candidate : generates
+    policy_candidate ||--o{ policy_node : candidate
+    audit_event ||--o{ behavior_finding : produces
+    behavior_finding ||--o{ decision : informs
+```
 
 Version everything that changes semantics:
 
@@ -389,6 +526,19 @@ supported cross-version migration path in this phase.
 | 3 | Behavior compliance and JEV evidence contract | Phase 0, policy evaluator |
 | 4 | Reasonableness baselines and anomaly models | Phase 3, labels |
 | 5 | Cross-cloud audit and conversion report | vocabulary mapping |
+
+**Dependency graph:**
+
+```mermaid
+flowchart LR
+    P0[Phase 0<br/>schema + Layer 2 + compare] --> P1[Phase 1<br/>risk + diff]
+    P0 --> P2[Phase 2<br/>intent + UX]
+    P0 --> P3[Phase 3<br/>behavior + JEV]
+    P1 --> P3
+    P2 --> P3
+    P3 --> P4[Phase 4<br/>baselines + ML]
+    P1 --> P5[Phase 5<br/>cross-cloud audit]
+```
 
 The intent and behavior planes can be developed in parallel after Phase 0, as
 long as they share the evidence envelope.
