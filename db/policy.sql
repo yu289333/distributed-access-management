@@ -1,4 +1,4 @@
-CREATE TYPE setOperator AS ENUM ('OR', 'AND', 'NOT', "ALLOW', 'DENY');
+CREATE TYPE setOperator AS ENUM ('OR', 'AND', 'NOT', 'ALLOW', 'DENY');
 
 create table policy (
     id  serial primary key,
