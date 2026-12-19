@@ -1,146 +1,191 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1020" viewBox="0 0 1500 1020" role="img" aria-labelledby="title">
-  <title id="title">Policy normalization architecture</title>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
-    </marker>
-    <style>
-      .title { font: 700 30px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0f172a; }
-      .subtitle { font: 400 16px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #475569; }
-      .box-title { font: 700 17px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0f172a; }
-      .box-text { font: 400 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #334155; }
-      .mono { font: 500 12.5px "SFMono-Regular", Menlo, Consolas, monospace; fill: #1e293b; }
-      .label { font: 500 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #475569; }
-      .note { font: 400 12.5px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #64748b; }
-      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; }
-      .dashed { stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 6 5; fill: none; }
-      .interfaces { fill: #eff6ff; stroke: #93c5fd; }
-      .providers { fill: #f0fdf4; stroke: #86efac; }
-      .core { fill: #faf5ff; stroke: #c4b5fd; }
-      .conditions { fill: #fdf4ff; stroke: #e9a8f5; }
-      .persistence { fill: #fff7ed; stroke: #fdba74; }
-      .database { fill: #f1f5f9; stroke: #94a3b8; }
-      .draft { fill: #f8fafc; stroke: #94a3b8; }
-    </style>
-  </defs>
-
-  <text x="40" y="46" class="title">Policy normalization architecture</text>
-  <text x="40" y="74" class="subtitle">Provider policy → neutral tree → PostgreSQL → Boolean reduction → provider document · PR #8</text>
-
-  <!-- Row 1: interfaces -->
-  <rect x="40" y="104" width="440" height="112" rx="12" class="interfaces"/>
-  <text x="60" y="132" class="box-title">Interfaces</text>
-  <text x="60" y="156" class="mono">src/providers/*/entry.py · src/providers/*/emitter.py</text>
-  <text x="60" y="176" class="box-text">CLI: parse --dry-run / emit tree</text>
-  <text x="60" y="196" class="box-text">src/cli.py run_cli · run_emit_cli</text>
-
-  <rect x="510" y="104" width="440" height="112" rx="12" class="interfaces"/>
-  <text x="530" y="132" class="box-title">HTTP service</text>
-  <text x="530" y="156" class="mono">src/server.py</text>
-  <text x="530" y="176" class="box-text">POST /policies?provider=…&amp;canonical=1</text>
-  <text x="530" y="196" class="box-text">GET /policies/&lt;id&gt; · GET /healthz</text>
-
-  <rect x="980" y="104" width="480" height="112" rx="12" class="interfaces"/>
-  <text x="1000" y="132" class="box-title">Deployment &amp; CI</text>
-  <text x="1000" y="156" class="mono">Dockerfile · docker-compose.yml</text>
-  <text x="1000" y="176" class="box-text">PostgreSQL 16 service in GitHub Actions</text>
-  <text x="1000" y="196" class="box-text">python -m unittest discover -s tests</text>
-
-  <!-- Row 2: provider adapters -->
-  <rect x="40" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="60" y="302" class="box-title">AWS adapter</text>
-  <text x="60" y="326" class="mono">providers/aws/parser.py</text>
-  <text x="60" y="346" class="mono">providers/aws/emitter.py</text>
-  <text x="60" y="366" class="mono">providers/aws/cel.py</text>
-
-  <rect x="400" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="420" y="302" class="box-title">Azure adapter</text>
-  <text x="420" y="326" class="mono">providers/azure/parser.py</text>
-  <text x="420" y="346" class="mono">providers/azure/emitter.py</text>
-  <text x="420" y="366" class="mono">providers/azure/cel.py</text>
-
-  <rect x="760" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="780" y="302" class="box-title">GCP adapter</text>
-  <text x="780" y="326" class="mono">providers/gcp/parser.py</text>
-  <text x="780" y="346" class="mono">providers/gcp/emitter.py</text>
-  <text x="780" y="366" class="box-text">no CEL translator</text>
-
-  <rect x="1120" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="1140" y="302" class="box-title">Shared adapter helpers</text>
-  <text x="1140" y="326" class="mono">providers/common.py</text>
-  <text x="1140" y="346" class="box-text">check_provider() · read_raw()</text>
-  <text x="1140" y="366" class="box-text">CLI runner reused by all emitters</text>
-
-  <!-- Row 3: tree core and conditions -->
-  <rect x="40" y="444" width="850" height="132" rx="12" class="core"/>
-  <text x="60" y="472" class="box-title">Tree core</text>
-  <text x="60" y="496" class="mono">src/tree.py</text>
-  <text x="60" y="518" class="box-text">COLUMNS · make_node · validate_tree(check_source) · strip_database_ids</text>
-  <text x="60" y="538" class="box-text">canonicalize: Boolean rewrites, fixpoint, protects explicit child_position</text>
-  <text x="60" y="558" class="box-text">AND / OR / NOT only · AWS deny = AND(OR(allows), NOT(OR(denies)))</text>
-
-  <rect x="920" y="444" width="540" height="132" rx="12" class="conditions"/>
-  <text x="940" y="472" class="box-title">Condition layer</text>
-  <text x="940" y="496" class="mono">conditions/source.py · format.py · cel.py</text>
-  <text x="940" y="516" class="mono">conditions/expression.py</text>
-  <text x="940" y="538" class="box-text">normalize raw/JSON · literal formatting · CEL enrichment</text>
-  <text x="940" y="558" class="box-text">CEL = source-value comparison, not request evaluation</text>
-
-  <!-- Row 4: persistence -->
-  <rect x="40" y="636" width="420" height="112" rx="12" class="persistence"/>
-  <text x="60" y="664" class="box-title">Write path</text>
-  <text x="60" y="688" class="mono">postgres/store.py</text>
-  <text x="60" y="708" class="box-text">insert_policy_tree / write_policy_tree</text>
-  <text x="60" y="728" class="box-text">strict validate_tree before any row</text>
-
-  <rect x="480" y="636" width="420" height="112" rx="12" class="persistence"/>
-  <text x="500" y="664" class="box-title">Read path</text>
-  <text x="500" y="688" class="mono">postgres/export.py</text>
-  <text x="500" y="708" class="box-text">WITH RECURSIVE, explicit COLUMNS</text>
-  <text x="500" y="728" class="box-text">structure-only validation, no DB ids</text>
-
-  <rect x="920" y="636" width="280" height="112" rx="12" class="persistence"/>
-  <text x="940" y="664" class="box-title">Backfill</text>
-  <text x="940" y="688" class="mono">postgres/backfill.py</text>
-  <text x="940" y="708" class="mono">src/cli.py</text>
-  <text x="940" y="728" class="box-text">fill missing CEL</text>
-
-  <rect x="1220" y="636" width="240" height="112" rx="12" class="persistence"/>
-  <text x="1240" y="664" class="box-title">Schema</text>
-  <text x="1240" y="688" class="mono">db/policy.sql</text>
-  <text x="1240" y="708" class="box-text">adjacency list</text>
-  <text x="1240" y="728" class="box-text">no migrations</text>
-
-  <!-- Row 5: database -->
-  <rect x="40" y="800" width="1420" height="88" rx="12" class="database"/>
-  <text x="60" y="828" class="box-title">PostgreSQL: policy(id, parent, …)</text>
-  <text x="60" y="852" class="mono">name · display_name · comment · provider · provider_detail · "operator_onChildren"</text>
-  <text x="60" y="872" class="mono">condition_raw · condition_cel · condition_json · condition_raw_type · child_position</text>
-
-  <!-- Arrows -->
-  <line x1="750" y1="216" x2="750" y2="268" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="248" class="label">source JSON / tree JSON</text>
-
-  <line x1="750" y1="386" x2="750" y2="438" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="418" class="label">node dictionaries</text>
-
-  <line x1="750" y1="576" x2="750" y2="630" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="608" class="label">write strict · read structure-only</text>
-
-  <line x1="750" y1="748" x2="750" y2="794" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="778" class="label">one row per node</text>
-
-  <path d="M 890 510 L 914 510" class="arrow" marker-end="url(#arrow)"/>
-  <text x="895" y="500" class="note">CEL</text>
-
-  <!-- Notes -->
-  <rect x="40" y="910" width="700" height="80" rx="10" class="draft" stroke-dasharray="6 5"/>
-  <text x="60" y="936" class="box-title">Draft: cross-cloud (#5)</text>
-  <text x="60" y="958" class="box-text">Neutral atoms/statements and AWS → Azure translation.</text>
-  <text x="60" y="976" class="box-text">Not part of the same-provider morph described above.</text>
-
-  <rect x="760" y="910" width="700" height="80" rx="10" class="draft"/>
-  <text x="780" y="936" class="box-title">Verification</text>
-  <text x="780" y="958" class="box-text">126 tests · 2,500 generated Boolean trees · provider round-trips</text>
-  <text x="780" y="976" class="box-text">HTTP/DB tests run against PostgreSQL 16 in CI.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1490" viewBox="0 0 1800 1490" role="img" aria-labelledby="title desc">
+<title id="title">Distributed Access Manager: proposed architecture</title>
+<desc id="desc">Proposed Distributed Access Manager architecture based on db/policy.sql. One policy table stores operation groups and inline set-definition leaves linked by parent IDs, with AND, OR, NOT and intended ALLOW/DENY shorthands. A SaaS PAP uses shared semantics, analysis and target compilation; approved releases reach connectors, optional PDPs and PEPs. Telemetry feeds reviewed recommendations. Ownership, versioning and release records are proposed extensions; the supplied SQL still needs enum quoting and operator-column naming fixes.</desc>
+<defs>
+<style>
+svg { background:#f8fafc; font-family:"Segoe UI",Arial,sans-serif; }
+.heading { font-size:36px; font-weight:700; fill:#0f172a; }
+.subheading { font-size:18px; fill:#475569; }
+.section { font-size:18px; font-weight:700; fill:#334155; }
+.eyebrow { font-size:12px; font-weight:700; letter-spacing:1.5px; fill:#475569; }
+.cardtitle { font-size:21px; font-weight:700; fill:#0f172a; }
+.body { font-size:16px; fill:#334155; }
+.label { font-size:14px; fill:#475569; }
+.note { font-size:15px; fill:#475569; }
+.card rect { stroke-width:1.4; }
+.blue rect { fill:#eff6ff; stroke:#93b8e8; }
+.purple rect { fill:#f5f3ff; stroke:#b9a7e4; }
+.green rect { fill:#ecfdf5; stroke:#7ec7a6; }
+.amber rect { fill:#fff7ed; stroke:#e8b77d; }
+.slate rect { fill:#f1f5f9; stroke:#b2bfce; }
+.flow,.delivery,.feedback { fill:none; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+.flow { stroke:#526b9a; }
+.delivery { stroke:#137d61; }
+.feedback { stroke:#b97727; }
+.dashed { stroke-dasharray:7 6; }
+</style>
+<marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526b9a"/></marker>
+<marker id="delivery-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#137d61"/></marker>
+<marker id="feedback-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b97727"/></marker>
+</defs>
+<rect width="1800" height="1490" fill="#f8fafc"/>
+<text x="40" y="58" class="heading">Distributed Access Manager</text>
+<text x="40" y="91" class="subheading">Proposed DAM architecture | db/policy.sql baseline: one table for operation groups and inline condition leaves</text>
+<path d="M 40 120 H 85" class="flow" marker-end="url(#flow-arrow)"/>
+<text x="100" y="125" class="label">Author / import / derive</text>
+<path d="M 430 120 H 475" class="delivery" marker-end="url(#delivery-arrow)"/>
+<text x="490" y="125" class="label">Approve / deliver / activate</text>
+<path d="M 910 120 H 955" class="feedback" marker-end="url(#feedback-arrow)"/>
+<text x="970" y="125" class="label">Observe / investigate / propose</text>
+<text x="1550" y="125" class="eyebrow">DESIGN PROPOSAL</text>
+<rect x="40" y="145" width="1720" height="775" rx="20" fill="#fff" stroke="#cbd5e1"/>
+<text x="66" y="180" class="section">SAAS CONTROL PLANE  /  POLICY ADMINISTRATION POINT (PAP)</text>
+<g class="card blue"><rect x="70" y="205" width="380" height="170" rx="14"/>
+<text x="92" y="230" class="eyebrow">01  INTENT</text>
+<text x="92" y="262" class="cardtitle">Task intent &amp; inventory</text>
+<text x="92" y="293" class="body">Human goal and enterprise context</text>
+<text x="92" y="316" class="body">Identities, resources, network paths</text>
+<text x="92" y="339" class="body">Target capabilities and coverage</text>
+</g>
+<g class="card blue"><rect x="490" y="205" width="380" height="170" rx="14"/>
+<text x="512" y="230" class="eyebrow">02  ADMINISTRATION</text>
+<text x="512" y="262" class="cardtitle">PAP workspace</text>
+<text x="512" y="293" class="body">Design, import and edit guardrails</text>
+<text x="512" y="316" class="body">Review differences and assumptions</text>
+<text x="512" y="339" class="body">Approve exact revisions and scope</text>
+</g>
+<g class="card purple"><rect x="910" y="205" width="380" height="170" rx="14"/>
+<text x="932" y="230" class="eyebrow">03  SHARED CONTRACT</text>
+<text x="932" y="262" class="cardtitle">Shared semantic core</text>
+<text x="932" y="293" class="body">Uniform rows; ALLOW / DENY intent</text>
+<text x="932" y="316" class="body">Vocabulary and scoped mappings</text>
+<text x="932" y="339" class="body">Raw / JSON / optional typed CEL</text>
+</g>
+<g class="card slate"><rect x="1330" y="205" width="400" height="170" rx="14"/>
+<text x="1352" y="230" class="eyebrow">04  AUTHORITATIVE RECORD</text>
+<text x="1352" y="262" class="cardtitle">Policy trees &amp; artifacts</text>
+<text x="1352" y="293" class="body">policy(id, parent, ...) + inline leaves</text>
+<text x="1352" y="316" class="body">Row snapshots and derived artifacts</text>
+<text x="1352" y="339" class="body">Lifecycle sidecars: future extensions</text>
+</g>
+<g class="card blue"><rect x="70" y="465" width="380" height="170" rx="14"/>
+<text x="92" y="490" class="eyebrow">INTAKE / SAME-PROVIDER EXPORT</text>
+<text x="92" y="522" class="cardtitle">Cloud provider adapters</text>
+<text x="92" y="553" class="body">AWS / Azure / GCP dialects</text>
+<text x="92" y="576" class="body">Native effects, defaults and order</text>
+<text x="92" y="599" class="body">Source-preserving parse and emit</text>
+</g>
+<g class="card blue"><rect x="490" y="465" width="380" height="170" rx="14"/>
+<text x="512" y="490" class="eyebrow">PLANNED DOMAIN ADAPTERS</text>
+<text x="512" y="522" class="cardtitle">Network &amp; agent adapters</text>
+<text x="512" y="553" class="body">Ordered / stateful network controls</text>
+<text x="512" y="576" class="body">Workload, model and tool gateways</text>
+<text x="512" y="599" class="body">Layer and enforcement capabilities</text>
+</g>
+<g class="card purple"><rect x="910" y="465" width="380" height="170" rx="14"/>
+<text x="932" y="490" class="eyebrow">DERIVED VIEWS</text>
+<text x="932" y="522" class="cardtitle">Analysis &amp; conversion</text>
+<text x="932" y="553" class="body">Bottom-up deterministic reduction</text>
+<text x="932" y="576" class="body">Symbolic set differences + unknowns</text>
+<text x="932" y="599" class="body">Fidelity and source-linked evidence</text>
+</g>
+<g class="card purple"><rect x="1330" y="465" width="400" height="170" rx="14"/>
+<text x="1352" y="490" class="eyebrow">TARGET ARTIFACTS</text>
+<text x="1352" y="522" class="cardtitle">Target compiler</text>
+<text x="1352" y="553" class="body">Native capabilities and rule limits</text>
+<text x="1352" y="576" class="body">Emit, reimport and compare meaning</text>
+<text x="1352" y="599" class="body">Coverage gaps stay explicit</text>
+</g>
+<g class="card amber"><rect x="70" y="725" width="380" height="150" rx="14"/>
+<text x="92" y="750" class="eyebrow">EVIDENCE INGRESS</text>
+<text x="92" y="782" class="cardtitle">Telemetry &amp; drift</text>
+<text x="92" y="813" class="body">Event identity, time and active version</text>
+<text x="92" y="836" class="body">Expected / observed / unknown</text>
+</g>
+<g class="card amber"><rect x="490" y="725" width="800" height="150" rx="14"/>
+<text x="512" y="750" class="eyebrow">REVIEWABLE FEEDBACK</text>
+<text x="512" y="782" class="cardtitle">Monitoring &amp; recommendations</text>
+<text x="512" y="813" class="body">Investigate unexpected outcomes, drift and permitted-access anomalies</text>
+<text x="512" y="836" class="body">Propose a successor revision; compare impact and return it to PAP review</text>
+</g>
+<g class="card green"><rect x="1330" y="725" width="400" height="150" rx="14"/>
+<text x="1352" y="750" class="eyebrow">APPROVED PUBLICATION</text>
+<text x="1352" y="782" class="cardtitle">Release &amp; reconciliation</text>
+<text x="1352" y="813" class="body">Manifest + transactional outbox</text>
+<text x="1352" y="836" class="body">Staged rollout, receipts and rollback</text>
+</g>
+<path d="M 450 290 H 480" class="flow" marker-end="url(#flow-arrow)"/>
+<path d="M 870 290 H 900" class="flow" marker-end="url(#flow-arrow)"/>
+<path d="M 1290 290 H 1320" class="flow" marker-end="url(#flow-arrow)"/>
+<path d="M 260 465 V 425 H 620 V 385" class="flow" marker-end="url(#flow-arrow)"/>
+<path d="M 680 465 V 425 H 620" class="flow"/>
+<text x="82" y="414" class="label">Native guardrails</text>
+<path d="M 1100 375 V 455" class="flow" marker-end="url(#flow-arrow)"/>
+<text x="1114" y="421" class="label">derive</text>
+<path d="M 1530 375 V 455" class="flow" marker-end="url(#flow-arrow)"/>
+<text x="1544" y="421" class="label">pin revision</text>
+<path d="M 1290 550 H 1320" class="flow" marker-end="url(#flow-arrow)"/>
+<path d="M 1100 635 V 715" class="flow" marker-end="url(#flow-arrow)"/>
+<text x="928" y="677" class="label">Versioned semantics</text>
+<path d="M 1530 635 V 715" class="delivery" marker-end="url(#delivery-arrow)"/>
+<text x="1544" y="677" class="label">approval + evidence</text>
+<path d="M 450 800 H 480" class="feedback" marker-end="url(#feedback-arrow)"/>
+<path d="M 895 725 V 400 H 760 V 385" class="feedback dashed" marker-end="url(#feedback-arrow)"/>
+<text x="520" y="698" class="label">Candidate revisions return for review</text>
+<rect x="40" y="965" width="1720" height="285" rx="20" fill="#f0faf6" stroke="#a3c9b7"/>
+<text x="66" y="1002" class="section">ENTERPRISE EXECUTION PLANE  /  LOCAL OR NATIVE DECISIONS AND ENFORCEMENT</text>
+<g class="card amber"><rect x="70" y="1030" width="380" height="160" rx="14"/>
+<text x="92" y="1055" class="eyebrow">RUNTIME EVIDENCE</text>
+<text x="92" y="1087" class="cardtitle">Event collection</text>
+<text x="92" y="1118" class="body">Decisions, accesses and network flows</text>
+<text x="92" y="1141" class="body">Release / artifact used + context</text>
+<text x="92" y="1164" class="body">Buffer through connectivity loss</text>
+</g>
+<g class="card green"><rect x="490" y="1030" width="380" height="160" rx="14"/>
+<text x="512" y="1055" class="eyebrow">POLICY ENFORCEMENT POINTS</text>
+<text x="512" y="1087" class="cardtitle">Native &amp; application PEPs</text>
+<text x="512" y="1118" class="body">Cloud IAM, network and host controls</text>
+<text x="512" y="1141" class="body">Applications, models and tool gateways</text>
+<text x="512" y="1164" class="body">Enforce native rules or PDP results</text>
+</g>
+<g class="card green"><rect x="910" y="1030" width="380" height="160" rx="14"/>
+<text x="932" y="1055" class="eyebrow">OPTIONAL LOCAL DECISION POINT</text>
+<text x="932" y="1087" class="cardtitle">Enterprise PDP</text>
+<text x="932" y="1118" class="body">Evaluate supported compiled policies</text>
+<text x="932" y="1141" class="body">Use the last accepted local release</text>
+<text x="932" y="1164" class="body">Record decision and policy version</text>
+</g>
+<g class="card green"><rect x="1330" y="1030" width="400" height="160" rx="14"/>
+<text x="1352" y="1055" class="eyebrow">PUSH OR PULL</text>
+<text x="1352" y="1087" class="cardtitle">Target connectors</text>
+<text x="1352" y="1118" class="body">Validate bundle and target identity</text>
+<text x="1352" y="1141" class="body">Activate by monotonic sequence</text>
+<text x="1352" y="1164" class="body">Report accepted / active / observed</text>
+</g>
+<path d="M 1530 875 V 1020" class="delivery" marker-end="url(#delivery-arrow)"/>
+<text x="1546" y="948" class="label">Bundles / desired state</text>
+<path d="M 1710 1030 V 889" class="delivery dashed" marker-end="url(#delivery-arrow)"/>
+<text x="1719" y="952" class="label" transform="rotate(-90 1719 952)">Receipts</text>
+<path d="M 1320 1105 H 1300" class="delivery" marker-end="url(#delivery-arrow)"/>
+<path d="M 900 1105 H 880" class="delivery" marker-end="url(#delivery-arrow)"/>
+<path d="M 480 1105 H 460" class="feedback" marker-end="url(#feedback-arrow)"/>
+<path d="M 260 1030 V 1015 H 55 V 935 H 260 V 885" class="feedback" marker-end="url(#feedback-arrow)"/>
+<text x="78" y="948" class="label">Events + observed versions</text>
+<path d="M 1530 1190 V 1210 H 680 V 1198" class="delivery dashed" marker-end="url(#delivery-arrow)"/>
+<text x="880" y="1235" class="label">Native configuration can bypass the local PDP</text>
+<g class="card slate"><rect x="40" y="1280" width="840" height="155" rx="14"/>
+<text x="62" y="1305" class="eyebrow">DATA CONTRACT</text>
+<text x="62" y="1337" class="cardtitle">One policy table for groups and leaves</text>
+<text x="62" y="1368" class="body">parent links form the tree; child_position preserves sibling order</text>
+<text x="62" y="1391" class="body">Inline condition_raw / raw_type / JSON / CEL; no definition-table join</text>
+<text x="62" y="1414" class="body">AND / OR / NOT + ALLOW = OR, DENY = NOT-OR (preserve source effect)</text>
+</g>
+<g class="card slate"><rect x="910" y="1280" width="850" height="155" rx="14"/>
+<text x="932" y="1305" class="eyebrow">OPERATIONAL CONTRACT</text>
+<text x="932" y="1337" class="cardtitle">Desired state is distinct from active state</text>
+<text x="932" y="1368" class="body">Proposed sidecars: ownership, revisions, approvals and release manifests</text>
+<text x="932" y="1391" class="body">At-least-once delivery, idempotent activation, drift checks and new-sequence rollback</text>
+<text x="932" y="1414" class="body">Late / incomplete events retain their revision or produce an unknown result</text>
+</g>
+<text x="40" y="1470" class="note">Baseline: db/policy.sql; enum quoting and operator-column naming need alignment. SaaS lifecycle extensions and services remain proposed.</text>
 </svg>
