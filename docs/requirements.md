@@ -1,17 +1,21 @@
 # Requirements
 
-The goal is to create a distributed access manager (DAM) to be used by an enterprise or a service provider to meet security challenges in the AI era. In the AI era, to accomplish a task, not only the IT components within a user's organization or personal device require access policies as guardrails, but also network components in the cloud require firewall rules, and AI models and agents all require access policies. The DAM may be an application serving one enterprise or a SaaS product serving many enterprises.
+The goal is to create a distributed access manager (DAM) to be deployed by a SaaS provider and used by enterprises to meet security challenges in the AI era. In the AI era, security guardrails are needed in every IT component in the form of access policies and network security group or firewall rules. To accomplish a task, not only the IT components within a user's organization or personal device require access policies, but also network components in the cloud require firewall rules, and AI models and agents all require access policies.
 
 ## Use cases and features
 
-1. **Take in and design security guardrails** When a human user describes an intended accomplishment or task, the policy administration point (PAP) shall compile its security guardrails as access policies and network-security-group or firewall rules for all the components needed for the accomplishment or task.
-2. **Import access policies from existing systems** The system can import access policies from existing components such as AWS, Azure and GCP, and can port the policies from one type of components to other components of the same type. Identify any conditions or rules whose meaning the target cannot express exactly.
-3. **Reference security guardrails to improve monitoring** Component access and network events may be monitored against existing guardrails. A violation of the guardrails may indicate a security attack and may also indicate an overly tight guardrails. Anomolies in successful accesses or permitted network events may indicate overly permissible guardrails.
-4. **Improve guardrails from monitoring** Store an imported policy tree in PostgreSQL, edit it through a graphical interface and export the result to the original provider or another target.
-3. **Compare two policies.** Determine whether they grant equivalent access within a shared scope. Identify access included only by the first policy and access included only by the second. Show which source subtrees account for the differences and identify any relationship that remains unresolved.
+**Take in and design security guardrails** When a human user describes an intended accomplishment or task, the policy administration point (PAP) shall compile the needed security guardrails as access policies and network-security-group or firewall rules for all the components needed for the accomplishment or task. The firewalls rule may cover 6 network layers if we consider access policies as the rules at the application layer.
+**Import access policies from existing systems** The system can import access policies from existing components such as AWS, Azure and GCP, and can port the policies from one type of components to other components of the same type. Identify any conditions or rules whose meaning the target cannot express exactly.
+**Improve guardrails by human admins** Polcies and firewall rules may be inspected by human admins for improvement. DAM should be able to compare the guardrails on which is tighter than the other and pick out their differences.
+**Distribute guardrails to components**
+**Improve security monitoring by referencing security guardrails to improve monitoring** Component access and network events may be monitored against guardrails defined in DAM. A violation of the guardrails may indicate a security attack and may also indicate an overly tight guardrails.
+**Improve guardrails through monitoring**  Anomolies in successful accesses or permitted network events may indicate overly permissive guardrails. Legitimate activities may be denied by erronous guardrails.
+**Distribute guardrails to IT components** Access policies and firewall rules may be distributed to policy-decision points (PDP), which may distribute relevant policies and rules to IT components -- policy enforcement points (PEP). The distribution may be active or passive via APIs.
+**Inter-operatability** 
 
 ## Design considerations
 
+- DAM should have a modular design, and its modules are inter-operable.
 - Represent each policy as a tree. Leaves define sets and internal nodes combine them through intersection, union and complement. Keep the in-memory and stored representations consistent.
 - Preserve each leaf's source condition in `condition_raw` and its format in `condition_raw_type`. Use `condition_json` for an optional decoded JSON value and `condition_cel` for an optional CEL translation.
 - Use a shared vocabulary to map principals, actions, resources and context across providers. Document the scope in which each mapping holds.
