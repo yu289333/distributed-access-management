@@ -15,10 +15,12 @@ The goal is to create a distributed access manager (DAM) to be deployed by a Saa
 
 ## Design considerations
 
-- DAM should have a modular design, and its modules are inter-operable.
+- DAM should have a modular design, and its modules are interoperable.
+- How to make policies and rules comparable, convertible from one format to another for distribution and presentation is critical. Finding a neutral or canonical policy format is important. One option is to represent policies as trees of set operations.
 - Represent each policy as a tree. Leaves define sets and internal nodes combine them through intersection, union and complement. Keep the in-memory and stored representations consistent.
 - Preserve each leaf's source condition in `condition_raw` and its format in `condition_raw_type`. Use `condition_json` for an optional decoded JSON value and `condition_cel` for an optional CEL translation.
 - Use a shared vocabulary to map principals, actions, resources and context across providers. Document the scope in which each mapping holds.
 - Keep provider-specific parsing and export in provider modules. Share format conversion, tree reduction and comparison across providers.
 - Reduce a derived tree from the leaves up. Collapse singleton intersections and unions, preserve unary complement and choose reproducibly among equivalent local reductions. The [earlier reduction example](requirements261211.md#3-canonical-tree-ideas) illustrates the preference for fewer children and then smaller depth.
 - Compare leaf-defined sets symbolically without requiring a sample request. Different tree shapes can describe the same set. Distinguish differences in source structure from proven differences in access.
+- Many policies have "Allow" and "Deny" rules. "Allow" is equivalent to "OR" operation. "Deny" is equivalent to "NOT-OR" operations. "Allow" and "Deny" may be preserved as shorthands for "OR" and "NOT-OR" operations.
