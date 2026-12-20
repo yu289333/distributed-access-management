@@ -8,7 +8,8 @@ create table policy (
     comment text,
     provider text,
     provider_detail text,
-    setOperator not null default 'AND',
+    -- On groups, ALLOW means OR and DENY means NOT(OR(children)).
+    "operator_onChildren" setOperator not null default 'AND',
     condition_raw text,
     condition_cel text,
     condition_json jsonb,

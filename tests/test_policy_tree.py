@@ -9,10 +9,34 @@ from src.document import load_document
 from src.postgres.store import insert_policy_tree, write_policy_tree
 from src.providers.aws import entry as awsPolicyEntry
 from src.providers.azure import entry as azurePolicyEntry
-from policy_support import ROOT, RecordingCursor
+from policy_support import ROOT, RecordingCursor, evaluate
 
 
 class PolicyTreeTests(unittest.TestCase):
+    def test_allow_and_deny_are_stored_as_written_and_reduced_symbolically(self):
+        def group(op, *children):
+            return policyTree.make_node(op, 'AWS', 'arn:aws', op, children=children)
+
+        def leaf(key):
+            return policyTree.make_node(key, 'AWS', 'arn:aws', condition_json={'key': key})
+
+        tree = group('AND', group('ALLOW', leaf('read'), leaf('list')),
+                     group('DENY', leaf('private'), leaf('expired')))
+        reduced = policyTree.canonicalize(tree)
+        for flags in range(16):
+            read, listing, private, expired = [bool(flags & (1 << i)) for i in range(4)]
+            facts = dict(read=read, list=listing, private=private, expired=expired)
+            self.assertEqual(evaluate(reduced, lambda p: facts[p['key']]),
+                             (read or listing) and not (private or expired))
+        cursor = RecordingCursor()
+        insert_policy_tree(cursor, tree)
+        self.assertEqual([row['params'][6] for row in cursor.rows if row['params'][0] == 1],
+                         ['ALLOW', 'DENY'])
+        for op, expected in [('ALLOW', False), ('DENY', True)]:
+            self.assertEqual(evaluate(policyTree.canonicalize(group(op)), None), expected)
+            with self.assertRaises(ValueError):
+                policyTree.validate_tree(dict(leaf('read'), operator_onChildren=op))
+
     def test_schema_columns_and_parent_links(self):
         source = (ROOT / 'examples/aws-ec2-readonly.json').read_text()
         tree = awsPolicyEntry.parse_policy(source, name="O'Reilly")

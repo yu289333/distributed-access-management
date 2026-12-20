@@ -6,7 +6,7 @@ The [requirements](requirements.md) call for an enterprise to design, exchange a
 
 | Feature | What the data must preserve |
 | --- | --- |
-| Plan from a human task | Link each required identity, resource, network path and agent action to the component that can enforce it. Record gaps explicitly. |
+| Plan from a human task | Define least-privilege access policies and firewall rules that enable each participating component to perform only the actions needed for its part of the task. Trace every grant to a task step. |
 | Import, edit and export | Preserve native text, format, grouping, order, effects and unknown fields so an administrator can edit one condition and rebuild a document. |
 | Port between compatible components | Map principals, actions, resources and context within a stated scope. Identify unsupported rules and any permissions gained or lost. |
 | Compare policies | Find tighter and broader regions symbolically without a sample request. Report structural edits and proven changes in access separately. |
@@ -14,7 +14,22 @@ The [requirements](requirements.md) call for an enterprise to design, exchange a
 | Interoperate across organizations | Keep the enterprise and service provider authorities distinct. Identify the issuer, audience, delegation scope and vocabulary used in an exchange. |
 | Monitor and improve | Link each outcome to the policy actually enforced. Return suspected violations, anomalous successes and legitimate denials to human review. |
 
+The policy administration point (PAP) works with symbolic sets. It can prove relationships between expressions without knowing whether any particular request satisfies a condition. Only policy decision points (PDPs) and policy enforcement points (PEPs) evaluate policies against runtime requests.
+
 ## 2. Proposed skeleton
+
+### From task to component rules
+
+```text
+Task
+  steps[]          purpose, dependencies, completion or expiry
+    requirements[] component, acting identity, action, resource, context
+      controls[]   enforcement target, policy root, source paths, justification
+```
+
+A step may need several controls. A rule can serve several steps, so retain all justifications when merging rules. Keep this plan outside the tree. Each control references a root and identifies the rows that implement its requirement.
+
+### One tree per policy or rule
 
 Use the single **policy** table in [db/policy.sql](../db/policy.sql) for every operation and every set definition. A leaf stores its predicate inline. Each child points to its parent. A root identifies one tree. The same structure works for an entire policy or a subtree.
 
@@ -23,7 +38,7 @@ Policy node
   identity      id, parent, child_position
   description   name, display_name, comment
   origin        provider, provider_detail
-  operation     operator_onChildren  (proposed SQL column name)
+  operation     operator_onChildren  AND | OR | NOT | ALLOW | DENY
   condition     condition_raw, condition_raw_type
                 condition_json?, condition_cel?
   children      ordered list in memory, parent links in PostgreSQL
@@ -39,19 +54,51 @@ A simple policy grants reads under a bucket prefix and excludes a private subdir
 | 13 | 10 | 1 | Denied matches | DENY | — |
 | 14 | 13 | 0 | Read private reports | AND | GetObject under reports/private/ |
 
-The root computes `AND(ALLOW(12), DENY(14))`, meaning the set at row 12 minus the set at row 14. The numbers refer to rows, not literal request values. This example illustrates the proposed shorthand. The current Python validator accepts only AND, OR and NOT.
+The root computes `AND(ALLOW(12), DENY(14))`, meaning the set at row 12 minus the set at row 14. The numbers identify rows. The shared tree validator and PostgreSQL store preserve the shorthands. Reduction expands them on a derived copy. This is an illustrative neutral tree. Native emitters still require their provider-specific source shapes.
 
 Keep three related objects outside the recursive node shape. These are proposed application contracts and can initially travel with an in-memory tree.
 
 | Object | Reference and contents |
 | --- | --- |
-| Guardrail plan | Task ID, inventory snapshot, required controls, target bindings, tree roots and uncovered requirements |
+| Guardrail plan | Task ID, inventory snapshot, step requirements, justified controls, target bindings, tree roots, gaps and excess permissions |
 | Policy snapshot | Owning authority, tenant, logical policy ID, revision, root ID, dialect, decision defaults, binding and mapping versions |
 | Evidence | Input snapshots, target artifact, comparison results, activation receipts and events linked to the actual version |
 
 The prototype can parse and store a tree without implementing these additional records. A shared SaaS deployment needs durable ownership and version tracking before it can safely serve multiple tenants.
 
 ## 3. Design considerations
+
+### Least privilege at each component
+
+Start with the human outcome and decompose it into operations and dependencies. For each component, identify the acting principal, exact operation, required resource subset, context and duration. Derive network rules from the required connections. Reuse existing permissions when sufficient, and report unrelated existing access separately. Missing scope remains an open requirement. Never substitute a wildcard for missing information.
+
+For example, an analyst asks an agent to summarize one known report using an approved model during a single job. Assume a dedicated job identity, an existing authenticated session and a gateway that supports job expiry.
+
+| Task step | Component and control | Minimum enabled action | Access without a task justification |
+| --- | --- | --- | --- |
+| Start the job | Application access policy | The analyst may invoke the summarizer for this job | Running other agents or modifying the service |
+| Fetch the input | Object store access policy | The job identity may read the named report object | List the bucket, read sibling objects, write or delete |
+| Reach the services | Egress firewall rules | The worker may connect to the approved storage and inference endpoints over TCP 443 | General Internet egress or unsolicited inbound connections |
+| Summarize | Model gateway policy | The delegated identity may invoke the specified model for this job | Other models, training APIs or arbitrary tool calls |
+| Return the answer | Application access policy | Only the requesting analyst may retrieve this job's result | Access to other users' jobs |
+
+Treat each row as a separate enforcement obligation. A firewall permitting HTTPS cannot constrain an object key. The object store must enforce that restriction. If a target offers only bucket-wide access, show the extra scope and seek a narrower mechanism or an explicit exception. The broader reports-prefix example in section 2 would also be excessive for this one-object task.
+
+For each component in its own request universe, let R be required access, B the existing effective access and C the proposed effective access after composing all known controls. Check these differences symbolically.
+
+| Expression | Review question |
+| --- | --- |
+| `R ∖ C` | Which necessary actions are still blocked? |
+| `(C ∖ B) ∖ R` | Which new grants lack task justification? |
+| `B ∖ R` | Which existing rights are unrelated to this task and may need separate review? |
+| `B ∖ C` | Which existing workflows might the change disrupt? |
+
+For a dedicated job identity, also require `C ∖ R` to be empty for an exact least-privilege result. For shared identities, report inherited excess even when the task adds no excess. Prefer a scoped job identity when existing rights would otherwise carry over. Repeat the checks after target conversion. Record incomplete mappings or unknown dependencies as unresolved. Remove temporary bindings at job completion or expiry and retain the evidence.
+
+### Modular PAP responsibilities
+
+The planner produces justified requirements. Domain adapters import and export native rules. The shared tree and condition modules translate and compare symbolic expressions. The release module packages approved output for each target. Each module can run independently against versioned inputs.
+
 
 - **Keep the source editable.** Preserve native ordering and source context. Build reduced, translated and compiled views from copies. Trace every derived predicate back to its source paths.
 - **Separate policy meaning from delivery.** A single tree can produce a native rule bundle or support a policy decision point (PDP). A target profile states which route is possible for each component.
@@ -129,6 +176,26 @@ A task may require all three domains. For example, an agent summarizing reports 
 
 ## 5. Conversion, reduction and comparison
 
+### Neutral form and bidirectional conversion
+
+Retain independent source-native and destination-native trees and payloads, each with its own root, provider, dialect, original fragments and format. Link them through a derived neutral tree and a conversion report. Reversing direction starts from the actual destination document, including any edits.
+
+```text
+source native  <->  source adapter  <->  neutral set tree  <->  target adapter  <->  destination native
+```
+
+The PAP converts three aspects independently. Record the status and source paths of each conversion so the reviewer can locate a loss of meaning.
+
+| Aspect | Neutral representation | Reverse conversion and checks |
+| --- | --- | --- |
+| Operation structure | Ordered source groups lower to AND, OR and unary NOT over symbolic leaves. Retain effect, defaults and precedence as provenance. | Rebuild legal target groups and rule order. Verify the resulting decision regions including explicit denials. |
+| Leaf language | Prefer a typed CEL predicate over declared request attributes. Keep native raw and optional decoded JSON alongside it. | Translate the supported CEL subset to native syntax. Preserve opaque originals for same-dialect export and report missing equivalents. |
+| Vocabulary | Domain modules map typed names and values for principals, actions, resources and context under a versioned scope. | Resolve target identifiers and aliases in that scope. Record ambiguous or many-to-one mappings and their effect on reversibility. |
+
+Use CEL as the common expression language where the dialect has a faithful translation. For example, a mapped exact read can use `action == "object.read" && resource.id == "reports/q1.pdf"` within a declared bucket and identity scope. The PAP can parse and type-check this expression without binding request values. Native conditions with unsupported behavior remain symbolic atoms. Textual CEL equality alone cannot establish semantic equivalence.
+
+For a canonical comparison view, compile both pure set trees to reduced ordered binary decision diagrams using the same ordered list of scoped predicate keys. With a fixed order, equal Boolean functions have the same reduced representation. Use this view only within its declared predicate model. Keep the editable tree for reconstruction. Bound diagram size and return unresolved if the limit is reached. No single native target can be assumed to express every neutral construct.
+
 ### Scoped conversion
 
 A mapping records source and target dialects, component class, direction, vocabulary version, identity and resource correspondence, context assumptions and supporting evidence. Restrict automatic conversion to compatible component types. For each rule report whether the target is exact, broader, narrower, incomparable, unsupported or unknown. Preserve opaque leaves and their source paths.
@@ -189,11 +256,11 @@ Keep operational state outside the condition columns. The following records are 
 
 Compile before final approval. Publish through a transactional outbox and deduplicate deliveries by target and sequence. Reject stale activation and roll back by publishing a previous artifact at a new sequence. Show partial rollout until the affected targets confirm activation. Define last-known-good operation and expiry behavior per component.
 
-Correlate late events with the actual enforced snapshot. Mark missing versions or context unknown. Distinguish violations from anomalous permitted activity and investigate legitimate denials. Share only agreed event fields across organizations. Recommendations go through the same comparison and approval process as other edits.
+PDPs and PEPs attach the decision, enforced outcome and snapshot ID to runtime evidence. Monitoring compares these records and flags anomalies. Any request replay runs at a PDP or PEP. The PAP receives findings for symbolic impact analysis. Correlate late events with the actual enforced snapshot. Mark missing versions or context unknown. Distinguish violations from anomalous permitted activity and investigate legitimate denials. Share only agreed event fields across organizations. Recommendations go through the same comparison and approval process as other edits.
 
 ### Implementation order and acceptance checks
 
-1. **Align persistence.** The enum in [policy.sql](../db/policy.sql) now quotes all five values correctly. The declaration `setOperator not null default 'AND'` still lacks a column name. Use `"operator_onChildren" setOperator NOT NULL DEFAULT 'AND'` to match [the writer](../src/postgres/store.py) and [loader](../src/postgres/export.py). Extend [tree validation and reduction](../src/tree.py) for ALLOW and DENY. Test the five-row example, raw-only leaves, sibling order and failed-write rollback.
+1. **Verify persistence and planning.** [The schema](../db/policy.sql) declares `"operator_onChildren" setOperator NOT NULL DEFAULT 'AND'` for [the writer](../src/postgres/store.py) and [loader](../src/postgres/export.py). [Shared tree code](../src/tree.py) preserves ALLOW and DENY on groups and expands them for reduction. Verify that a multi-child DENY excludes every match, empty ALLOW grants nothing and empty DENY excludes nothing. Check that the one-report plan flags prefix-wide grants and missing endpoint rules.
 2. **Verify adapters.** Keep native import and export in [provider modules](../src/providers/) and shared format work in [conditions](../src/conditions/). Check edited round trips, opaque conditions, deny-only composition, ordered rules and equivalent trees with different shapes.
 3. **Connect authorities.** Add authenticated tenant and revision handling before shared use. Pilot an enterprise and an AI provider with one component using native distribution and another querying its PDP. Test unsupported mappings, stale decisions and conflicting permits.
 4. **Close the feedback loop.** Test duplicate notifications, partial activation, rollback and late events. Verify that recommendations change active policy only after review and publication.

@@ -15,7 +15,7 @@ import json
 COLUMNS = ('name', 'display_name', 'comment', 'provider', 'provider_detail',
            'operator_onChildren', 'condition_raw', 'condition_cel', 'condition_json',
            'condition_raw_type', 'child_position')
-OPERATORS = {'AND', 'OR', 'NOT'}
+OPERATORS = {'AND', 'OR', 'NOT', 'ALLOW', 'DENY'}
 
 
 def make_node(name, provider, provider_detail, operator_onChildren='AND', *, children=None,
@@ -54,7 +54,7 @@ def validate_tree(tree, *, check_source=True):
         if unknown:
             fail(f'Unknown policy fields: {sorted(unknown)}')
         if node.get('operator_onChildren') not in OPERATORS:
-            fail('Policy operator must be AND, OR, or NOT')
+            fail('Policy operator must be AND, OR, NOT, ALLOW, or DENY')
         position = node.get('child_position')
         if position is not None and (type(position) is not int or position < 0):
             fail('child_position must be a nonnegative integer or None')
@@ -67,6 +67,8 @@ def validate_tree(tree, *, check_source=True):
             fail('children must be a list')
         if node['operator_onChildren'] == 'NOT' and len(children) != 1:
             fail('NOT requires exactly one child')
+        if node['operator_onChildren'] in ('ALLOW', 'DENY') and _has_expression(node):
+            fail('ALLOW and DENY require a group with separate predicate children')
         if children and any(node.get(key) is not None for key in
                             ('condition_json', 'condition_cel')):
             fail('Expression nodes must be leaves; use a parent to combine them')
@@ -222,6 +224,13 @@ def _node_count(node):
 
 
 def _canonical(node, *, is_root):
+    # Expand only on the derived copy. Keep source spelling and order for export.
+    if node['operator_onChildren'] == 'ALLOW':
+        node['operator_onChildren'] = 'OR'
+    elif node['operator_onChildren'] == 'DENY':
+        node['operator_onChildren'] = 'NOT'
+        node['children'] = [make_node(None, node.get('provider'), node.get('provider_detail'),
+                                      'OR', children=node.get('children', []))]
     node['children'] = [_canonical(child, is_root=False)
                         for child in node.get('children', [])]
     if _has_expression(node):
