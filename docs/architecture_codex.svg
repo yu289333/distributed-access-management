@@ -1,191 +1,131 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1490" viewBox="0 0 1800 1490" role="img" aria-labelledby="title desc">
-<title id="title">Distributed Access Manager: proposed architecture</title>
-<desc id="desc">Proposed Distributed Access Manager architecture based on db/policy.sql. One policy table stores operation groups and inline set-definition leaves linked by parent IDs, with AND, OR, NOT and intended ALLOW/DENY shorthands. A SaaS PAP uses shared semantics, analysis and target compilation; approved releases reach connectors, optional PDPs and PEPs. Telemetry feeds reviewed recommendations. Ownership, versioning and release records are proposed extensions; the supplied SQL still needs enum quoting and operator-column naming fixes.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1640" width="1500" height="1640" role="img" aria-labelledby="title desc">
+<title id="title">Distributed Access Manager across enterprise and service provider boundaries</title>
+<desc id="desc">Enterprise and provider administrators exchange scoped policies through PAPs. Each PAP publishes to its own PDP and can configure PEPs directly. PEPs query their PDP and enforce its decisions. PDPs exchange scoped decisions by agreement. Events inform administrator review. The lower matrix describes all six roles.</desc>
 <defs>
 <style>
-svg { background:#f8fafc; font-family:"Segoe UI",Arial,sans-serif; }
-.heading { font-size:36px; font-weight:700; fill:#0f172a; }
-.subheading { font-size:18px; fill:#475569; }
-.section { font-size:18px; font-weight:700; fill:#334155; }
-.eyebrow { font-size:12px; font-weight:700; letter-spacing:1.5px; fill:#475569; }
-.cardtitle { font-size:21px; font-weight:700; fill:#0f172a; }
-.body { font-size:16px; fill:#334155; }
-.label { font-size:14px; fill:#475569; }
-.note { font-size:15px; fill:#475569; }
-.card rect { stroke-width:1.4; }
-.blue rect { fill:#eff6ff; stroke:#93b8e8; }
-.purple rect { fill:#f5f3ff; stroke:#b9a7e4; }
-.green rect { fill:#ecfdf5; stroke:#7ec7a6; }
-.amber rect { fill:#fff7ed; stroke:#e8b77d; }
-.slate rect { fill:#f1f5f9; stroke:#b2bfce; }
-.flow,.delivery,.feedback { fill:none; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
-.flow { stroke:#526b9a; }
-.delivery { stroke:#137d61; }
-.feedback { stroke:#b97727; }
-.dashed { stroke-dasharray:7 6; }
+text{font-family:"Segoe UI",Arial,sans-serif;fill:#172e46;font-size:19px}
+.title{font-size:41px;font-weight:700}.h{font-size:26px;font-weight:700}.b{font-size:22px;font-weight:700}
+.k{font-size:16px;letter-spacing:2px;font-weight:700}.s{font-size:17px}.muted{fill:#475d74}
+.blue{fill:#2059a4}.green{fill:#006959}.gold{fill:#954d10}.white{fill:white}
+path{stroke-linejoin:round;stroke-linecap:round}
 </style>
-<marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526b9a"/></marker>
-<marker id="delivery-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#137d61"/></marker>
-<marker id="feedback-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b97727"/></marker>
+<marker id="m0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#2059a4"/></marker>
+<marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#006959"/></marker>
+<marker id="m2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#954d10"/></marker>
 </defs>
-<rect width="1800" height="1490" fill="#f8fafc"/>
-<text x="40" y="58" class="heading">Distributed Access Manager</text>
-<text x="40" y="91" class="subheading">Proposed DAM architecture | db/policy.sql baseline: one table for operation groups and inline condition leaves</text>
-<path d="M 40 120 H 85" class="flow" marker-end="url(#flow-arrow)"/>
-<text x="100" y="125" class="label">Author / import / derive</text>
-<path d="M 430 120 H 475" class="delivery" marker-end="url(#delivery-arrow)"/>
-<text x="490" y="125" class="label">Approve / deliver / activate</text>
-<path d="M 910 120 H 955" class="feedback" marker-end="url(#feedback-arrow)"/>
-<text x="970" y="125" class="label">Observe / investigate / propose</text>
-<text x="1550" y="125" class="eyebrow">DESIGN PROPOSAL</text>
-<rect x="40" y="145" width="1720" height="775" rx="20" fill="#fff" stroke="#cbd5e1"/>
-<text x="66" y="180" class="section">SAAS CONTROL PLANE  /  POLICY ADMINISTRATION POINT (PAP)</text>
-<g class="card blue"><rect x="70" y="205" width="380" height="170" rx="14"/>
-<text x="92" y="230" class="eyebrow">01  INTENT</text>
-<text x="92" y="262" class="cardtitle">Task intent &amp; inventory</text>
-<text x="92" y="293" class="body">Human goal and enterprise context</text>
-<text x="92" y="316" class="body">Identities, resources, network paths</text>
-<text x="92" y="339" class="body">Target capabilities and coverage</text>
-</g>
-<g class="card blue"><rect x="490" y="205" width="380" height="170" rx="14"/>
-<text x="512" y="230" class="eyebrow">02  ADMINISTRATION</text>
-<text x="512" y="262" class="cardtitle">PAP workspace</text>
-<text x="512" y="293" class="body">Design, import and edit guardrails</text>
-<text x="512" y="316" class="body">Review differences and assumptions</text>
-<text x="512" y="339" class="body">Approve exact revisions and scope</text>
-</g>
-<g class="card purple"><rect x="910" y="205" width="380" height="170" rx="14"/>
-<text x="932" y="230" class="eyebrow">03  SHARED CONTRACT</text>
-<text x="932" y="262" class="cardtitle">Shared semantic core</text>
-<text x="932" y="293" class="body">Uniform rows; ALLOW / DENY intent</text>
-<text x="932" y="316" class="body">Vocabulary and scoped mappings</text>
-<text x="932" y="339" class="body">Raw / JSON / optional typed CEL</text>
-</g>
-<g class="card slate"><rect x="1330" y="205" width="400" height="170" rx="14"/>
-<text x="1352" y="230" class="eyebrow">04  AUTHORITATIVE RECORD</text>
-<text x="1352" y="262" class="cardtitle">Policy trees &amp; artifacts</text>
-<text x="1352" y="293" class="body">policy(id, parent, ...) + inline leaves</text>
-<text x="1352" y="316" class="body">Row snapshots and derived artifacts</text>
-<text x="1352" y="339" class="body">Lifecycle sidecars: future extensions</text>
-</g>
-<g class="card blue"><rect x="70" y="465" width="380" height="170" rx="14"/>
-<text x="92" y="490" class="eyebrow">INTAKE / SAME-PROVIDER EXPORT</text>
-<text x="92" y="522" class="cardtitle">Cloud provider adapters</text>
-<text x="92" y="553" class="body">AWS / Azure / GCP dialects</text>
-<text x="92" y="576" class="body">Native effects, defaults and order</text>
-<text x="92" y="599" class="body">Source-preserving parse and emit</text>
-</g>
-<g class="card blue"><rect x="490" y="465" width="380" height="170" rx="14"/>
-<text x="512" y="490" class="eyebrow">PLANNED DOMAIN ADAPTERS</text>
-<text x="512" y="522" class="cardtitle">Network &amp; agent adapters</text>
-<text x="512" y="553" class="body">Ordered / stateful network controls</text>
-<text x="512" y="576" class="body">Workload, model and tool gateways</text>
-<text x="512" y="599" class="body">Layer and enforcement capabilities</text>
-</g>
-<g class="card purple"><rect x="910" y="465" width="380" height="170" rx="14"/>
-<text x="932" y="490" class="eyebrow">DERIVED VIEWS</text>
-<text x="932" y="522" class="cardtitle">Analysis &amp; conversion</text>
-<text x="932" y="553" class="body">Bottom-up deterministic reduction</text>
-<text x="932" y="576" class="body">Symbolic set differences + unknowns</text>
-<text x="932" y="599" class="body">Fidelity and source-linked evidence</text>
-</g>
-<g class="card purple"><rect x="1330" y="465" width="400" height="170" rx="14"/>
-<text x="1352" y="490" class="eyebrow">TARGET ARTIFACTS</text>
-<text x="1352" y="522" class="cardtitle">Target compiler</text>
-<text x="1352" y="553" class="body">Native capabilities and rule limits</text>
-<text x="1352" y="576" class="body">Emit, reimport and compare meaning</text>
-<text x="1352" y="599" class="body">Coverage gaps stay explicit</text>
-</g>
-<g class="card amber"><rect x="70" y="725" width="380" height="150" rx="14"/>
-<text x="92" y="750" class="eyebrow">EVIDENCE INGRESS</text>
-<text x="92" y="782" class="cardtitle">Telemetry &amp; drift</text>
-<text x="92" y="813" class="body">Event identity, time and active version</text>
-<text x="92" y="836" class="body">Expected / observed / unknown</text>
-</g>
-<g class="card amber"><rect x="490" y="725" width="800" height="150" rx="14"/>
-<text x="512" y="750" class="eyebrow">REVIEWABLE FEEDBACK</text>
-<text x="512" y="782" class="cardtitle">Monitoring &amp; recommendations</text>
-<text x="512" y="813" class="body">Investigate unexpected outcomes, drift and permitted-access anomalies</text>
-<text x="512" y="836" class="body">Propose a successor revision; compare impact and return it to PAP review</text>
-</g>
-<g class="card green"><rect x="1330" y="725" width="400" height="150" rx="14"/>
-<text x="1352" y="750" class="eyebrow">APPROVED PUBLICATION</text>
-<text x="1352" y="782" class="cardtitle">Release &amp; reconciliation</text>
-<text x="1352" y="813" class="body">Manifest + transactional outbox</text>
-<text x="1352" y="836" class="body">Staged rollout, receipts and rollback</text>
-</g>
-<path d="M 450 290 H 480" class="flow" marker-end="url(#flow-arrow)"/>
-<path d="M 870 290 H 900" class="flow" marker-end="url(#flow-arrow)"/>
-<path d="M 1290 290 H 1320" class="flow" marker-end="url(#flow-arrow)"/>
-<path d="M 260 465 V 425 H 620 V 385" class="flow" marker-end="url(#flow-arrow)"/>
-<path d="M 680 465 V 425 H 620" class="flow"/>
-<text x="82" y="414" class="label">Native guardrails</text>
-<path d="M 1100 375 V 455" class="flow" marker-end="url(#flow-arrow)"/>
-<text x="1114" y="421" class="label">derive</text>
-<path d="M 1530 375 V 455" class="flow" marker-end="url(#flow-arrow)"/>
-<text x="1544" y="421" class="label">pin revision</text>
-<path d="M 1290 550 H 1320" class="flow" marker-end="url(#flow-arrow)"/>
-<path d="M 1100 635 V 715" class="flow" marker-end="url(#flow-arrow)"/>
-<text x="928" y="677" class="label">Versioned semantics</text>
-<path d="M 1530 635 V 715" class="delivery" marker-end="url(#delivery-arrow)"/>
-<text x="1544" y="677" class="label">approval + evidence</text>
-<path d="M 450 800 H 480" class="feedback" marker-end="url(#feedback-arrow)"/>
-<path d="M 895 725 V 400 H 760 V 385" class="feedback dashed" marker-end="url(#feedback-arrow)"/>
-<text x="520" y="698" class="label">Candidate revisions return for review</text>
-<rect x="40" y="965" width="1720" height="285" rx="20" fill="#f0faf6" stroke="#a3c9b7"/>
-<text x="66" y="1002" class="section">ENTERPRISE EXECUTION PLANE  /  LOCAL OR NATIVE DECISIONS AND ENFORCEMENT</text>
-<g class="card amber"><rect x="70" y="1030" width="380" height="160" rx="14"/>
-<text x="92" y="1055" class="eyebrow">RUNTIME EVIDENCE</text>
-<text x="92" y="1087" class="cardtitle">Event collection</text>
-<text x="92" y="1118" class="body">Decisions, accesses and network flows</text>
-<text x="92" y="1141" class="body">Release / artifact used + context</text>
-<text x="92" y="1164" class="body">Buffer through connectivity loss</text>
-</g>
-<g class="card green"><rect x="490" y="1030" width="380" height="160" rx="14"/>
-<text x="512" y="1055" class="eyebrow">POLICY ENFORCEMENT POINTS</text>
-<text x="512" y="1087" class="cardtitle">Native &amp; application PEPs</text>
-<text x="512" y="1118" class="body">Cloud IAM, network and host controls</text>
-<text x="512" y="1141" class="body">Applications, models and tool gateways</text>
-<text x="512" y="1164" class="body">Enforce native rules or PDP results</text>
-</g>
-<g class="card green"><rect x="910" y="1030" width="380" height="160" rx="14"/>
-<text x="932" y="1055" class="eyebrow">OPTIONAL LOCAL DECISION POINT</text>
-<text x="932" y="1087" class="cardtitle">Enterprise PDP</text>
-<text x="932" y="1118" class="body">Evaluate supported compiled policies</text>
-<text x="932" y="1141" class="body">Use the last accepted local release</text>
-<text x="932" y="1164" class="body">Record decision and policy version</text>
-</g>
-<g class="card green"><rect x="1330" y="1030" width="400" height="160" rx="14"/>
-<text x="1352" y="1055" class="eyebrow">PUSH OR PULL</text>
-<text x="1352" y="1087" class="cardtitle">Target connectors</text>
-<text x="1352" y="1118" class="body">Validate bundle and target identity</text>
-<text x="1352" y="1141" class="body">Activate by monotonic sequence</text>
-<text x="1352" y="1164" class="body">Report accepted / active / observed</text>
-</g>
-<path d="M 1530 875 V 1020" class="delivery" marker-end="url(#delivery-arrow)"/>
-<text x="1546" y="948" class="label">Bundles / desired state</text>
-<path d="M 1710 1030 V 889" class="delivery dashed" marker-end="url(#delivery-arrow)"/>
-<text x="1719" y="952" class="label" transform="rotate(-90 1719 952)">Receipts</text>
-<path d="M 1320 1105 H 1300" class="delivery" marker-end="url(#delivery-arrow)"/>
-<path d="M 900 1105 H 880" class="delivery" marker-end="url(#delivery-arrow)"/>
-<path d="M 480 1105 H 460" class="feedback" marker-end="url(#feedback-arrow)"/>
-<path d="M 260 1030 V 1015 H 55 V 935 H 260 V 885" class="feedback" marker-end="url(#feedback-arrow)"/>
-<text x="78" y="948" class="label">Events + observed versions</text>
-<path d="M 1530 1190 V 1210 H 680 V 1198" class="delivery dashed" marker-end="url(#delivery-arrow)"/>
-<text x="880" y="1235" class="label">Native configuration can bypass the local PDP</text>
-<g class="card slate"><rect x="40" y="1280" width="840" height="155" rx="14"/>
-<text x="62" y="1305" class="eyebrow">DATA CONTRACT</text>
-<text x="62" y="1337" class="cardtitle">One policy table for groups and leaves</text>
-<text x="62" y="1368" class="body">parent links form the tree; child_position preserves sibling order</text>
-<text x="62" y="1391" class="body">Inline condition_raw / raw_type / JSON / CEL; no definition-table join</text>
-<text x="62" y="1414" class="body">AND / OR / NOT + ALLOW = OR, DENY = NOT-OR (preserve source effect)</text>
-</g>
-<g class="card slate"><rect x="910" y="1280" width="850" height="155" rx="14"/>
-<text x="932" y="1305" class="eyebrow">OPERATIONAL CONTRACT</text>
-<text x="932" y="1337" class="cardtitle">Desired state is distinct from active state</text>
-<text x="932" y="1368" class="body">Proposed sidecars: ownership, revisions, approvals and release manifests</text>
-<text x="932" y="1391" class="body">At-least-once delivery, idempotent activation, drift checks and new-sequence rollback</text>
-<text x="932" y="1414" class="body">Late / incomplete events retain their revision or produce an unknown result</text>
-</g>
-<text x="40" y="1470" class="note">Baseline: db/policy.sql; enum quoting and operator-column naming need alignment. SaaS lifecycle extensions and services remain proposed.</text>
+<rect width="1500" height="1640" fill="#f6f8fb"/>
+<text x="48" y="44" class="k blue" text-anchor="start">DAM   /   PROPOSED ARCHITECTURE</text>
+<text x="48" y="99" class="title" text-anchor="start">How enterprises and service providers share guardrails</text>
+<text x="48" y="139" class="muted" text-anchor="start">The enterprise uses a SaaS-hosted workspace. Each provider retains authority over its own resources and decisions.</text>
+<rect x="35" y="175" width="540" height="650" rx="16" fill="#e6eefb" stroke="none"/>
+<text x="59" y="218" class="h" text-anchor="start">Enterprise</text>
+<text x="59" y="248" class="s muted" text-anchor="start">Tenant workspace and managed components</text>
+<rect x="100" y="276" width="450" height="92" rx="16" fill="#ffffff" stroke="#abc4e6"/>
+<text x="120" y="312" class="b" text-anchor="start">Enterprise PAP</text>
+<text x="120" y="344" class="s" text-anchor="start">Plan and approve task-specific guardrails</text>
+<rect x="100" y="484" width="450" height="92" rx="16" fill="#ffffff" stroke="#abc4e6"/>
+<text x="120" y="520" class="b" text-anchor="start">Enterprise PDP</text>
+<text x="120" y="552" class="s" text-anchor="start">Resolve access for a user, workload or agent</text>
+<rect x="100" y="692" width="450" height="92" rx="16" fill="#ffffff" stroke="#abc4e6"/>
+<text x="120" y="728" class="b" text-anchor="start">Enterprise PEP</text>
+<text x="120" y="760" class="s" text-anchor="start">Enforce in apps, devices and firewalls</text>
+<path d="M155 369 V482" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m0)"/>
+<text x="172" y="430" class="s blue" text-anchor="start">Publish approved rules</text>
+<path d="M100 323 H60 V738 H98" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m0)"/>
+<text x="83" y="450" class="s blue" text-anchor="middle">API</text>
+<path d="M155 577 V690" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m0)"/>
+<text x="169" y="640" class="s blue" text-anchor="start">Rules</text>
+<path d="M283 691 V578" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<text x="297" y="640" class="s green" text-anchor="start">Query</text>
+<path d="M440 577 V690" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<text x="452" y="640" class="s green" text-anchor="start">Decision</text>
+<rect x="925" y="175" width="540" height="650" rx="16" fill="#e3f3ef" stroke="none"/>
+<text x="949" y="218" class="h" text-anchor="start">Service provider</text>
+<text x="949" y="248" class="s muted" text-anchor="start">Cloud, SaaS or AI service</text>
+<rect x="990" y="276" width="450" height="92" rx="16" fill="#ffffff" stroke="#99ccbe"/>
+<text x="1010" y="312" class="b" text-anchor="start">Provider PAP</text>
+<text x="1010" y="344" class="s" text-anchor="start">Publish supported controls and provider rules</text>
+<rect x="990" y="484" width="450" height="92" rx="16" fill="#ffffff" stroke="#99ccbe"/>
+<text x="1010" y="520" class="b" text-anchor="start">Provider PDP</text>
+<text x="1010" y="552" class="s" text-anchor="start">Apply provider rules and agreed constraints</text>
+<rect x="990" y="692" width="450" height="92" rx="16" fill="#ffffff" stroke="#99ccbe"/>
+<text x="1010" y="728" class="b" text-anchor="start">Provider PEP</text>
+<text x="1010" y="760" class="s" text-anchor="start">Protect APIs, models, tools and infrastructure</text>
+<path d="M1045 369 V482" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m0)"/>
+<text x="1062" y="430" class="s blue" text-anchor="start">Publish approved rules</text>
+<path d="M1390 369 V394 H1452 V670 H1390 V690" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m0)"/>
+<text x="1428" y="450" class="s blue" text-anchor="middle">API</text>
+<path d="M1045 577 V690" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m0)"/>
+<text x="1059" y="640" class="s blue" text-anchor="start">Rules</text>
+<path d="M1173 691 V578" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<text x="1187" y="640" class="s green" text-anchor="start">Query</text>
+<path d="M1330 577 V690" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<text x="1342" y="640" class="s green" text-anchor="start">Decision</text>
+<path d="M552 314 H988" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m0)"/>
+<path d="M988 332 H552" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m0)"/>
+<text x="770" y="298" class="s blue" text-anchor="middle">Scoped policy or intent</text>
+<text x="770" y="362" class="s blue" text-anchor="middle">Capabilities and gaps</text>
+<path d="M552 522 H988" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<path d="M988 540 H552" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<text x="770" y="506" class="s green" text-anchor="middle">Delegated decision query</text>
+<text x="770" y="570" class="s green" text-anchor="middle">Scoped result and expiry</text>
+<path d="M552 730 H988" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<path d="M988 748 H552" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m1)"/>
+<text x="770" y="714" class="s green" text-anchor="middle">Service or tool request</text>
+<text x="770" y="778" class="s green" text-anchor="middle">Response or denial</text>
+<text x="750" y="220" class="k muted" text-anchor="middle">AGREED INTERFACES</text>
+<text x="750" y="429" class="s muted" text-anchor="middle">Each side reviews what it accepts.</text>
+<text x="750" y="639" class="s muted" text-anchor="middle">Delegation is optional.</text>
+<rect x="35" y="849" width="1430" height="75" rx="16" fill="#fff2df" stroke="none"/>
+<text x="60" y="881" class="b gold" text-anchor="start">Monitoring and review</text>
+<text x="60" y="907" class="s gold" text-anchor="start">PDP and PEP events</text>
+<path d="M326 886 H406" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m2)"/>
+<text x="430" y="893" class="body gold" text-anchor="start">Compare outcomes with the active policy</text>
+<path d="M816 886 H890" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m2)"/>
+<text x="915" y="893" class="body gold" text-anchor="start">Investigate anomalies and return drafts to the PAP</text>
+<text x="48" y="962" class="s muted" text-anchor="start">Blue arrows show policy exchange. Dashed paths use component APIs. Green arrows carry runtime requests and results.</text>
+<text x="48" y="1020" class="h" text-anchor="start">Responsibilities by role</text>
+<rect x="35" y="1045" width="1430" height="54" rx="8" fill="#19354e" stroke="none"/>
+<text x="58" y="1080" class="k white" text-anchor="start">ELEMENT</text>
+<text x="328" y="1080" class="k white" text-anchor="start">ENTERPRISE</text>
+<text x="902" y="1080" class="k white" text-anchor="start">SERVICE PROVIDER</text>
+<rect x="35" y="1100" width="1430" height="144" rx="0" fill="white" stroke="none"/>
+<text x="58" y="1136" class="b blue" text-anchor="start">PAP</text>
+<text x="58" y="1165" class="s muted" text-anchor="start">Policy administration</text>
+<text x="58" y="1194" class="s muted" text-anchor="start">point</text>
+<text x="328" y="1132" class="s" text-anchor="start">Translate human goals into access and network rules.</text>
+<text x="328" y="1161" class="s" text-anchor="start">Import, edit and compare AWS, Azure and GCP policies.</text>
+<text x="328" y="1190" class="s" text-anchor="start">Review mapping gaps and approve target bundles.</text>
+<text x="328" y="1219" class="s" text-anchor="start">Publish to PDPs or configure components directly.</text>
+<text x="902" y="1132" class="s" text-anchor="start">Advertise dialects, limits and supported scopes.</text>
+<text x="902" y="1161" class="s" text-anchor="start">Map enterprise identities and policy terms.</text>
+<text x="902" y="1190" class="s" text-anchor="start">Check proposed rules against provider constraints.</text>
+<text x="902" y="1219" class="s" text-anchor="start">Accept, reject or report losses before publication.</text>
+<rect x="35" y="1246" width="1430" height="144" rx="0" fill="#edf2f8" stroke="none"/>
+<text x="58" y="1282" class="b blue" text-anchor="start">PDP</text>
+<text x="58" y="1311" class="s muted" text-anchor="start">Policy decision</text>
+<text x="58" y="1340" class="s muted" text-anchor="start">point</text>
+<text x="328" y="1278" class="s" text-anchor="start">Load the applicable policy and identity context.</text>
+<text x="328" y="1307" class="s" text-anchor="start">Answer authorization queries from enterprise PEPs.</text>
+<text x="328" y="1336" class="s" text-anchor="start">Consult a provider PDP when delegation applies.</text>
+<text x="328" y="1365" class="s" text-anchor="start">Send applicable rules to capable components.</text>
+<text x="902" y="1278" class="s" text-anchor="start">Validate caller, audience and delegated scope.</text>
+<text x="902" y="1307" class="s" text-anchor="start">Evaluate against local policy and service context.</text>
+<text x="902" y="1336" class="s" text-anchor="start">Return a scoped decision, reason and expiry.</text>
+<text x="902" y="1365" class="s" text-anchor="start">Distribute supported rules to provider PEPs.</text>
+<rect x="35" y="1392" width="1430" height="144" rx="0" fill="white" stroke="none"/>
+<text x="58" y="1428" class="b blue" text-anchor="start">PEP</text>
+<text x="58" y="1457" class="s muted" text-anchor="start">Policy enforcement</text>
+<text x="58" y="1486" class="s muted" text-anchor="start">point</text>
+<text x="328" y="1424" class="s" text-anchor="start">Enforce local rules or request a PDP decision.</text>
+<text x="328" y="1453" class="s" text-anchor="start">Apply checks to traffic, workloads and agent calls.</text>
+<text x="328" y="1482" class="s" text-anchor="start">Send authorized service requests with scoped context.</text>
+<text x="328" y="1511" class="s" text-anchor="start">Record outcomes and the active policy version.</text>
+<text x="902" y="1424" class="s" text-anchor="start">Check incoming requests at the service boundary.</text>
+<text x="902" y="1453" class="s" text-anchor="start">Apply native controls or consult the provider PDP.</text>
+<text x="902" y="1482" class="s" text-anchor="start">Enforce access to data, models and tools.</text>
+<text x="902" y="1511" class="s" text-anchor="start">Report outcomes within agreed sharing limits.</text>
+<text x="48" y="1576" class="b" text-anchor="start">Shared policy model</text>
+<text x="310" y="1576" class="s" text-anchor="start">One policy row per group or leaf. Parent links form the tree. Leaf rows retain raw conditions, format, JSON and optional CEL.</text>
+<text x="48" y="1613" class="s muted" text-anchor="start">AND intersects sets. OR and ALLOW combine them. NOT complements one set. DENY excludes the union of its children.</text>
 </svg>
