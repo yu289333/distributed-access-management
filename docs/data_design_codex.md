@@ -7,7 +7,7 @@ The current storage baseline is [db/policy.sql](../db/policy.sql): one `policy`
 table stores operation nodes and inline set-definition leaves alike. Separate
 node-kind or set-definition tables are not prerequisites. The schema may evolve
 for coding practicality; future extensions below are proposals, not existing
-columns. The companion [architecture.svg](architecture.svg) shows component boundaries,
+columns. The companion [architecture_codex.svg](architecture_codex.svg) shows component boundaries,
 release delivery, and the monitoring feedback loop. This proposal supersedes
 the previous conversion-only design in this file. It does not implement or
 deploy the proposed services.
