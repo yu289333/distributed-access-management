@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1888" width="1600" height="1888" role="img" aria-labelledby="title desc">
+<title id="title">Inside the tenant PAP: modules around a Cedar analysis core</title>
+<desc id="desc">Internal modules of the tenant policy administration point in four layers. Intake and authoring feeds vocabulary and translation, which feeds the policy store and Cedar analysis service. Release and distribution runs only through a release gate that needs an analysis verdict and acknowledged loss items. Targets are provider PAPs, enterprise PDPs and component APIs. Monitoring returns drafts to the admin workbench. Shared platform services support every module.</desc>
+<defs><style>text{font-family:"Segoe UI",Arial,sans-serif;fill:#172e46;font-size:16px}
+.kick{font-size:16px;letter-spacing:2px;font-weight:700}
+.title{font-size:38px;font-weight:700}
+.h{font-size:24px;font-weight:700}
+.b{font-size:19px;font-weight:700}
+.s{font-size:16px}.s15{font-size:15px}
+.k{font-size:14px;letter-spacing:2px;font-weight:700}
+.muted{fill:#475d74}.blue{fill:#2059a4}.green{fill:#006959}.gold{fill:#954d10}.indigo{fill:#4c3299}.white{fill:#fff}
+path{stroke-linejoin:round;stroke-linecap:round}</style><marker id="m-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#2059a4"/></marker><marker id="m-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#006959"/></marker><marker id="m-gold" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#954d10"/></marker><marker id="m-indigo" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#4c3299"/></marker></defs>
+<rect width="1600" height="1888" fill="#f6f8fb"/>
+<text x="48" y="44" class="kick blue" text-anchor="start">DAM   /   PAP INTERNAL MODULES (CLAUDE)</text>
+<text x="48" y="99" class="title" text-anchor="start">Inside the tenant PAP: modules around a Cedar analysis core</text>
+<text x="48" y="139" class="muted" text-anchor="start">Each module can be built, reused and tested alone. Imports, drafts and edits all pass through translation and analysis, and nothing is exported without the release gate.</text>
+<rect x="70" y="190" width="1460" height="244" rx="16" fill="#e6eefb" stroke="none" stroke-width="1.5" />
+<text x="90" y="222" class="h" text-anchor="start">1 · Intake and authoring</text>
+<text x="90" y="248" class="s muted" text-anchor="start">Where policies enter: imports, task goals and admin edits</text>
+<rect x="90.0" y="268" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#abc4e6" stroke-width="1.5" />
+<text x="106.0" y="299" class="b blue" text-anchor="start">Admin workbench</text>
+<text x="106.0" y="329" class="s15" text-anchor="start">Edit in native or Cedar form</text>
+<text x="106.0" y="351" class="s15" text-anchor="start">See verdicts, witnesses, loss warnings</text>
+<text x="106.0" y="373" class="s15" text-anchor="start">Approve a revision for release</text>
+<rect x="451.7" y="268" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#abc4e6" stroke-width="1.5" />
+<text x="467.7" y="299" class="b blue" text-anchor="start">Provider importers</text>
+<text x="467.7" y="329" class="s15" text-anchor="start">One isolated module per platform</text>
+<text x="467.7" y="351" class="s15" text-anchor="start">AWS, Azure, GCP, firewalls, AI services</text>
+<text x="467.7" y="373" class="s15" text-anchor="start">Keeps native text and source paths</text>
+<rect x="813.3" y="268" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#abc4e6" stroke-width="1.5" />
+<text x="829.3" y="299" class="b blue" text-anchor="start">Task intent compiler</text>
+<text x="829.3" y="329" class="s15" text-anchor="start">Goal in, access and firewall drafts out</text>
+<text x="829.3" y="351" class="s15" text-anchor="start">Scoped by the asset inventory</text>
+<text x="829.3" y="373" class="s15" text-anchor="start">Draft must fit an approved envelope</text>
+<rect x="1175.0" y="268" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#abc4e6" stroke-width="1.5" />
+<text x="1191.0" y="299" class="b blue" text-anchor="start">Asset inventory</text>
+<text x="1191.0" y="329" class="s15" text-anchor="start">Components, accounts and owners</text>
+<text x="1191.0" y="351" class="s15" text-anchor="start">Synced from cloud and directory APIs</text>
+<text x="1191.0" y="373" class="s15" text-anchor="start">Limits what a task may touch</text>
+<rect x="70" y="492" width="1460" height="244" rx="16" fill="#e3f3ef" stroke="none" stroke-width="1.5" />
+<text x="90" y="524" class="h" text-anchor="start">2 · Vocabulary and translation</text>
+<text x="90" y="550" class="s muted" text-anchor="start">Meaning is mapped through a shared schema; syntax is handled per platform</text>
+<rect x="90.0" y="570" width="457.0" height="146" rx="16" fill="#ffffff" stroke="#99ccbe" stroke-width="1.5" />
+<text x="106.0" y="601" class="b green" text-anchor="start">Platform translators</text>
+<text x="106.0" y="631" class="s15" text-anchor="start">Native ↔ Cedar IR, both directions, one per platform</text>
+<text x="106.0" y="653" class="s15" text-anchor="start">Marks each construct Exact, Broader, Narrower</text>
+<text x="106.0" y="675" class="s15" text-anchor="start">or Unsupported, with its source path</text>
+<text x="106.0" y="697" class="s15" text-anchor="start">Expands ordered firewall rules into disjoint ones</text>
+<rect x="571.5" y="570" width="457.0" height="146" rx="16" fill="#ffffff" stroke="#99ccbe" stroke-width="1.5" />
+<text x="587.5" y="601" class="b green" text-anchor="start">Round-trip verifier</text>
+<text x="587.5" y="631" class="s15" text-anchor="start">Re-imports the emitted native policy</text>
+<text x="587.5" y="653" class="s15" text-anchor="start">Compares it with the source in the analysis service</text>
+<text x="587.5" y="675" class="s15" text-anchor="start">Catches export drift before the release gate</text>
+<rect x="1053.0" y="570" width="457.0" height="146" rx="16" fill="#ffffff" stroke="#99ccbe" stroke-width="1.5" />
+<text x="1069.0" y="601" class="b green" text-anchor="start">Vocabulary and schema registry</text>
+<text x="1069.0" y="631" class="s15" text-anchor="start">Versioned vocabularies: IAM, network L1-L6, AI</text>
+<text x="1069.0" y="653" class="s15" text-anchor="start">Each version generates the Cedar schema for analysis</text>
+<text x="1069.0" y="675" class="s15" text-anchor="start">Two policies compare only under one shared schema</text>
+<rect x="70" y="794" width="1460" height="244" rx="16" fill="#efeafa" stroke="none" stroke-width="1.5" />
+<text x="90" y="826" class="h" text-anchor="start">3 · Core IR and analysis</text>
+<text x="90" y="852" class="s muted" text-anchor="start">Cedar is the analysis IR; the native source stays beside it so exports can be regenerated</text>
+<rect x="90.0" y="872" width="457.0" height="146" rx="16" fill="#ffffff" stroke="#b9a8e8" stroke-width="1.5" />
+<text x="106.0" y="903" class="b indigo" text-anchor="start">Policy store (per tenant)</text>
+<text x="106.0" y="933" class="s15" text-anchor="start">Immutable revisions with an audit trail</text>
+<text x="106.0" y="955" class="s15" text-anchor="start">Cedar policy set, schema version and native source</text>
+<text x="106.0" y="977" class="s15" text-anchor="start">Loss notes and opaque predicates kept per rule</text>
+<rect x="571.5" y="872" width="457.0" height="146" rx="16" fill="#ffffff" stroke="#b9a8e8" stroke-width="1.5" />
+<text x="587.5" y="903" class="b indigo" text-anchor="start">Cedar analysis service</text>
+<text x="587.5" y="933" class="s15" text-anchor="start">Equivalence, implies, disjoint and always-allow checks</text>
+<text x="587.5" y="955" class="s15" text-anchor="start">Verdict: equivalent, superset, subset, incomparable</text>
+<text x="587.5" y="977" class="s15" text-anchor="start">or unknown. A failure returns a witness request.</text>
+<rect x="1053.0" y="872" width="457.0" height="146" rx="16" fill="#ffffff" stroke="#b9a8e8" stroke-width="1.5" />
+<text x="1069.0" y="903" class="b indigo" text-anchor="start">Analysis worker pool</text>
+<text x="1069.0" y="933" class="s15" text-anchor="start">Sandboxed solver processes (cvc5)</text>
+<text x="1069.0" y="955" class="s15" text-anchor="start">Per-tenant time, memory and queue limits</text>
+<text x="1069.0" y="977" class="s15" text-anchor="start">A timeout is Unknown, never a proof</text>
+<rect x="70" y="1096" width="1460" height="244" rx="16" fill="#fff2df" stroke="none" stroke-width="1.5" />
+<text x="90" y="1128" class="h" text-anchor="start">4 · Release and distribution</text>
+<text x="90" y="1154" class="s muted" text-anchor="start">Nothing leaves the PAP except through the release gate</text>
+<rect x="90.0" y="1174" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="106.0" y="1205" class="b gold" text-anchor="start">Release gate</text>
+<text x="106.0" y="1235" class="s15" text-anchor="start">Needs a verdict that is not Unknown,</text>
+<text x="106.0" y="1257" class="s15" text-anchor="start">or a recorded waiver. Every loss item</text>
+<text x="106.0" y="1279" class="s15" text-anchor="start">is acknowledged. Admin sign-off.</text>
+<rect x="451.7" y="1174" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="467.7" y="1205" class="b gold" text-anchor="start">Connectors and vault</text>
+<text x="467.7" y="1235" class="s15" text-anchor="start">Per-target connectors for provider PAPs</text>
+<text x="467.7" y="1257" class="s15" text-anchor="start">AWS, Azure, GCP, firewalls, AI gateways</text>
+<text x="467.7" y="1279" class="s15" text-anchor="start">Short-lived, least-privilege credentials</text>
+<rect x="813.3" y="1174" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="829.3" y="1205" class="b gold" text-anchor="start">PDP publisher</text>
+<text x="829.3" y="1235" class="s15" text-anchor="start">Cedar policies and schema to PDPs</text>
+<text x="829.3" y="1257" class="s15" text-anchor="start">Bundles split by target capability</text>
+<text x="829.3" y="1279" class="s15" text-anchor="start">Tracks which revision each target holds</text>
+<rect x="1175.0" y="1174" width="335.0" height="146" rx="16" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="1191.0" y="1205" class="b gold" text-anchor="start">State sync and drift</text>
+<text x="1191.0" y="1235" class="s15" text-anchor="start">Reads back the observed configuration</text>
+<text x="1191.0" y="1257" class="s15" text-anchor="start">Compares it with the approved revision</text>
+<text x="1191.0" y="1279" class="s15" text-anchor="start">Reports drift to the workbench</text>
+<rect x="70" y="1394" width="1460" height="86" rx="16" fill="#edf2f8" stroke="none" stroke-width="1.5" />
+<rect x="90.0" y="1407" width="457.0" height="60" rx="12" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="106.0" y="1432" class="b blue" text-anchor="start">Provider PAPs</text>
+<text x="106.0" y="1456" class="s15" text-anchor="start">AWS, Azure, GCP, SaaS and AI platforms</text>
+<rect x="571.5" y="1407" width="457.0" height="60" rx="12" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="587.5" y="1432" class="b blue" text-anchor="start">Enterprise PDPs</text>
+<text x="587.5" y="1456" class="s15" text-anchor="start">Cedar bundles and schema</text>
+<rect x="1053.0" y="1407" width="457.0" height="60" rx="12" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="1069.0" y="1432" class="b blue" text-anchor="start">PEPs and firewalls</text>
+<text x="1069.0" y="1456" class="s15" text-anchor="start">Native rules through component APIs</text>
+<rect x="70" y="1534" width="1460" height="172" rx="16" fill="#fff2df" stroke="none" stroke-width="1.5" />
+<text x="90" y="1566" class="h gold" text-anchor="start">Monitoring and refinement</text>
+<text x="90" y="1592" class="s gold" text-anchor="start">Runtime telemetry becomes a live baseline. Proposed patches return to the admin workbench.</text>
+<rect x="90.0" y="1608" width="457.0" height="84" rx="12" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="106.0" y="1636" class="b gold" text-anchor="start">Telemetry correlator</text>
+<rect x="571.5" y="1608" width="457.0" height="84" rx="12" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="587.5" y="1636" class="b gold" text-anchor="start">Anomaly classifier</text>
+<rect x="1053.0" y="1608" width="457.0" height="84" rx="12" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="1069.0" y="1636" class="b gold" text-anchor="start">Patch proposer</text>
+<text x="106.0" y="1661" class="s15" text-anchor="start">Match PDP decisions, PEP denials and L1-L6 logs</text>
+<text x="106.0" y="1681" class="s15" text-anchor="start">against the active revision</text>
+<text x="587.5" y="1661" class="s15" text-anchor="start">Denied: attack or rule too tight.</text>
+<text x="587.5" y="1681" class="s15" text-anchor="start">Permitted anomaly: rule too loose.</text>
+<text x="1069.0" y="1661" class="s15" text-anchor="start">Draft a tighter or looser revision,</text>
+<text x="1069.0" y="1681" class="s15" text-anchor="start">then prove it in the analysis service</text>
+<text x="90" y="1752" class="b" text-anchor="start">Shared platform services, used by every module</text>
+<rect x="90.0" y="1768" width="268.0" height="44" rx="10" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="224.0" y="1796" class="s15" text-anchor="middle">Tenant isolation</text>
+<rect x="378.0" y="1768" width="268.0" height="44" rx="10" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="512.0" y="1796" class="s15" text-anchor="middle">Admin identity and roles</text>
+<rect x="666.0" y="1768" width="268.0" height="44" rx="10" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="800.0" y="1796" class="s15" text-anchor="middle">Audit log</text>
+<rect x="954.0" y="1768" width="268.0" height="44" rx="10" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="1088.0" y="1796" class="s15" text-anchor="middle">Secrets and keys</text>
+<rect x="1242.0" y="1768" width="268.0" height="44" rx="10" fill="#ffffff" stroke="#c3d1e3" stroke-width="1.5" />
+<text x="1376.0" y="1796" class="s15" text-anchor="middle">Schema and revision versioning</text>
+<text x="48" y="1852" class="s muted" text-anchor="start">Blue arrows: policy flow. Orange: monitoring and release feedback. Indigo and green: analysis and translation. Dashed: lane back to an earlier layer.</text>
+<path d="M1174.0 332 H1151.3" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<path d="M500 436 V490" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="516" y="468.0" class="s blue" text-anchor="start">Native policies, drafts and edits</text>
+<path d="M420 738 V792" fill="none" stroke="#4c3299" stroke-width="2.6" marker-end="url(#m-indigo)"/>
+<text x="436" y="770.0" class="s indigo" text-anchor="start">Cedar IR with source and loss notes</text>
+<path d="M1000 792 V738" fill="none" stroke="#4c3299" stroke-width="2.6" marker-end="url(#m-indigo)"/>
+<text x="1016" y="770.0" class="s indigo" text-anchor="start">Schema versions and translated views</text>
+<path d="M420 1040 V1094" fill="none" stroke="#4c3299" stroke-width="2.6" marker-end="url(#m-indigo)"/>
+<text x="436" y="1072.0" class="s indigo" text-anchor="start">Approved revisions and verdicts</text>
+<path d="M1000 1094 V1040" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<text x="1016" y="1072.0" class="s gold" text-anchor="start">Observed state and drift reports</text>
+<path d="M420 1342 V1392" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="436" y="1374.0" class="s blue" text-anchor="start">Native bundles, Cedar bundles, API calls</text>
+<path d="M420 1482 V1532" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<text x="436" y="1514.0" class="s gold" text-anchor="start">PDP and PEP events</text>
+<path d="M90 1238 H42 V634 H88" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m-blue)"/>
+<text x="84" y="1072.0" class="s blue" text-anchor="start">Emit, re-import and compare</text>
+<path d="M70 1609 H16 V326 H88" fill="none" stroke="#954d10" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m-gold)"/>
+<path d="M549.0 1650 H569.5" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<path d="M1030.5 1650 H1051.0" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+</svg>
