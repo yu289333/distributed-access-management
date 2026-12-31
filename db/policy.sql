@@ -1,4 +1,4 @@
-CREATE TYPE setOperator AS ENUM ('OR', 'AND', 'NOT');
+CREATE TYPE setOperator AS ENUM ('OR', 'AND', 'NOT', 'ALLOW', 'DENY');
 
 create table policy (
     id  serial primary key,
@@ -8,6 +8,7 @@ create table policy (
     comment text,
     provider text,
     provider_detail text,
+    -- On groups, ALLOW means OR and DENY means NOT(OR(children)).
     "operator_onChildren" setOperator not null default 'AND',
     condition_raw text,
     condition_cel text,

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1380" width="1600" height="1380" role="img" aria-labelledby="title desc">
+<title id="title">Distributed Access Manager architecture: tenant PAP in a SaaS, enforcement in enterprise and provider domains</title>
+<desc id="desc">Each enterprise has its own policy administration point application in the DAM SaaS. It exchanges guardrails with provider PAPs, publishes approved policy to the enterprise PDP, and can configure enterprise PEPs through their APIs. Enterprise and provider PDPs exchange scoped decisions, and PEPs exchange runtime traffic. Events from both domains return to the tenant PAP through monitoring and refinement.</desc>
+<defs><style>text{font-family:"Segoe UI",Arial,sans-serif;fill:#172e46;font-size:16px}
+.kick{font-size:16px;letter-spacing:2px;font-weight:700}
+.title{font-size:38px;font-weight:700}
+.h{font-size:24px;font-weight:700}
+.b{font-size:19px;font-weight:700}
+.s{font-size:16px}.s15{font-size:15px}
+.k{font-size:14px;letter-spacing:2px;font-weight:700}
+.muted{fill:#475d74}.blue{fill:#2059a4}.green{fill:#006959}.gold{fill:#954d10}.indigo{fill:#4c3299}.white{fill:#fff}
+path{stroke-linejoin:round;stroke-linecap:round}</style><marker id="m-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#2059a4"/></marker><marker id="m-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#006959"/></marker><marker id="m-gold" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#954d10"/></marker><marker id="m-indigo" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#4c3299"/></marker></defs>
+<rect width="1600" height="1380" fill="#f6f8fb"/>
+<text x="48" y="44" class="kick blue" text-anchor="start">DAM   /   PROPOSED ARCHITECTURE (CLAUDE)</text>
+<text x="48" y="99" class="title" text-anchor="start">Guardrails are authored in a tenant PAP and enforced where the resources are</text>
+<text x="48" y="139" class="muted" text-anchor="start">Each enterprise gets its own PAP application in the DAM SaaS. Enterprises and providers keep authority over their own PDPs and PEPs.</text>
+<rect x="40" y="175" width="600" height="270" rx="16" fill="#efeafa" stroke="none" stroke-width="1.5" />
+<text x="120" y="218" class="h" text-anchor="start">DAM SaaS (multi-tenant)</text>
+<text x="120" y="246" class="s muted" text-anchor="start">One isolated PAP application per enterprise tenant</text>
+<rect x="40" y="490" width="600" height="530" rx="16" fill="#e6eefb" stroke="none" stroke-width="1.5" />
+<text x="120" y="533" class="h" text-anchor="start">Enterprise environment</text>
+<text x="120" y="561" class="s muted" text-anchor="start">Run by the enterprise</text>
+<rect x="960" y="175" width="600" height="845" rx="16" fill="#e3f3ef" stroke="none" stroke-width="1.5" />
+<text x="1020" y="218" class="h" text-anchor="start">Service provider</text>
+<text x="1020" y="246" class="s muted" text-anchor="start">Cloud, SaaS or AI service</text>
+<rect x="134" y="254" width="460" height="160" rx="16" fill="#f7f4fd" stroke="#d6ccf0" stroke-width="1.5" />
+<rect x="127" y="261" width="460" height="160" rx="16" fill="#f7f4fd" stroke="#d6ccf0" stroke-width="1.5" />
+<rect x="120" y="268" width="460" height="160" rx="16" fill="#ffffff" stroke="#b9a8e8" stroke-width="1.5" />
+<text x="136" y="299" class="b indigo" text-anchor="start">Tenant PAP application</text>
+<text x="136" y="329" class="s" text-anchor="start">Compile task goals into access and firewall rules</text>
+<text x="136" y="352" class="s" text-anchor="start">Import and port AWS, Azure, GCP and AI policies</text>
+<text x="136" y="375" class="s" text-anchor="start">Compare guardrails with Cedar and get witnesses</text>
+<text x="136" y="398" class="s" text-anchor="start">Review, release, distribute and monitor</text>
+<rect x="120" y="600" width="460" height="150" rx="16" fill="#ffffff" stroke="#abc4e6" stroke-width="1.5" />
+<text x="136" y="631" class="b blue" text-anchor="start">Enterprise PDP</text>
+<text x="136" y="661" class="s" text-anchor="start">Resolve access for users, workloads and agents</text>
+<text x="136" y="684" class="s" text-anchor="start">Answer PEP queries over standard protocols</text>
+<text x="136" y="707" class="s" text-anchor="start">Ask a provider PDP when delegation applies</text>
+<rect x="120" y="820" width="460" height="160" rx="16" fill="#ffffff" stroke="#abc4e6" stroke-width="1.5" />
+<text x="136" y="851" class="b blue" text-anchor="start">Enterprise PEPs (L1-L7)</text>
+<text x="136" y="881" class="s" text-anchor="start">L7: apps, devices, AI models and agents</text>
+<text x="136" y="904" class="s" text-anchor="start">L1-L6: firewalls, security groups, NSGs</text>
+<text x="136" y="927" class="s" text-anchor="start">Enforce PDP decisions or local native rules</text>
+<text x="136" y="950" class="s" text-anchor="start">Record outcomes and the active policy version</text>
+<rect x="1020" y="268" width="460" height="160" rx="16" fill="#ffffff" stroke="#99ccbe" stroke-width="1.5" />
+<text x="1036" y="299" class="b green" text-anchor="start">Provider PAP / control plane</text>
+<text x="1036" y="329" class="s" text-anchor="start">Expose native policy and firewall APIs</text>
+<text x="1036" y="352" class="s" text-anchor="start">Advertise dialects, limits and vocabulary</text>
+<text x="1036" y="375" class="s" text-anchor="start">Validate proposed rules against constraints</text>
+<text x="1036" y="398" class="s" text-anchor="start">Accept, reject or report lossy mappings</text>
+<rect x="1020" y="600" width="460" height="150" rx="16" fill="#ffffff" stroke="#99ccbe" stroke-width="1.5" />
+<text x="1036" y="631" class="b green" text-anchor="start">Provider PDP</text>
+<text x="1036" y="661" class="s" text-anchor="start">Validate caller, audience and delegated scope</text>
+<text x="1036" y="684" class="s" text-anchor="start">Evaluate provider policy plus agreed limits</text>
+<text x="1036" y="707" class="s" text-anchor="start">Return a scoped decision, reason and expiry</text>
+<rect x="1020" y="820" width="460" height="160" rx="16" fill="#ffffff" stroke="#99ccbe" stroke-width="1.5" />
+<text x="1036" y="851" class="b green" text-anchor="start">Provider PEPs (L1-L7)</text>
+<text x="1036" y="881" class="s" text-anchor="start">APIs, AI models, agent tools and SaaS apps</text>
+<text x="1036" y="904" class="s" text-anchor="start">Cloud firewalls, security groups, data stores</text>
+<text x="1036" y="927" class="s" text-anchor="start">Apply native controls or query the provider PDP</text>
+<text x="1036" y="950" class="s" text-anchor="start">Export agreed audit events</text>
+<rect x="40" y="1060" width="1520" height="130" rx="16" fill="#fff2df" stroke="none" stroke-width="1.5" />
+<text x="60" y="1100" class="b gold" text-anchor="start">Monitoring and refinement</text>
+<text x="60" y="1126" class="s gold" text-anchor="start">Events from both domains.</text>
+<text x="60" y="1150" class="s gold" text-anchor="start">Drafts return to the tenant PAP.</text>
+<rect x="380" y="1072" width="320" height="106" rx="16" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="396" y="1103" class="b gold" text-anchor="start">1. Correlate</text>
+<text x="396" y="1129" class="s" text-anchor="start">Compare PDP and PEP events with</text>
+<text x="396" y="1151" class="s" text-anchor="start">the active guardrails</text>
+<rect x="760" y="1072" width="320" height="106" rx="16" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="776" y="1103" class="b gold" text-anchor="start">2. Classify</text>
+<text x="776" y="1129" class="s" text-anchor="start">Denied: attack or rule too tight.</text>
+<text x="776" y="1151" class="s" text-anchor="start">Permitted anomaly: rule too loose.</text>
+<rect x="1140" y="1072" width="320" height="106" rx="16" fill="#ffffff" stroke="#e8c79b" stroke-width="1.5" />
+<text x="1156" y="1103" class="b gold" text-anchor="start">3. Propose and prove</text>
+<text x="1156" y="1129" class="s" text-anchor="start">Draft a tighter or looser rule and</text>
+<text x="1156" y="1151" class="s" text-anchor="start">compare it in the PAP before rollout</text>
+<text x="48" y="1228" class="s muted" text-anchor="start">Blue arrows: policy and configuration. Green: runtime requests and decisions. Orange: monitoring feedback. Dashed: component APIs.</text>
+<text x="60" y="1272" class="b" text-anchor="start">Authority stays with the owner</text>
+<text x="60" y="1300" class="s" text-anchor="start">A provider decision cannot be overridden</text>
+<text x="60" y="1324" class="s" text-anchor="start">by an enterprise permit.</text>
+<text x="560" y="1272" class="b" text-anchor="start">Nothing is exported unreviewed</text>
+<text x="560" y="1300" class="s" text-anchor="start">Every export passes the release gate</text>
+<text x="560" y="1324" class="s" text-anchor="start">together with its loss report.</text>
+<text x="1060" y="1272" class="b" text-anchor="start">The PAP never evaluates requests</text>
+<text x="1060" y="1300" class="s" text-anchor="start">It compares symbolic policies. Only PDPs</text>
+<text x="1060" y="1324" class="s" text-anchor="start">and PEPs decide live requests.</text>
+<path d="M548 430 V598" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="534" y="472" class="s blue" text-anchor="end">Publish approved policy</text>
+<path d="M1080 430 V598" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="1094" y="472" class="s blue" text-anchor="start">Publish approved rules</text>
+<path d="M120 360 H76 V900 H118" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m-blue)"/>
+<text x="84" y="640" class="s blue" text-anchor="start">API</text>
+<path d="M1480 360 H1524 V900 H1482" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m-blue)"/>
+<text x="1516" y="640" class="s blue" text-anchor="end">API</text>
+<path d="M190 752 V818" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m-blue)"/>
+<text x="204" y="792" class="s blue" text-anchor="start">Rules</text>
+<path d="M340 818 V752" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="354" y="792" class="s green" text-anchor="start">Query</text>
+<path d="M500 752 V818" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="514" y="792" class="s green" text-anchor="start">Decision</text>
+<path d="M1090 752 V818" fill="none" stroke="#2059a4" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m-blue)"/>
+<text x="1104" y="792" class="s blue" text-anchor="start">Rules</text>
+<path d="M1240 818 V752" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="1254" y="792" class="s green" text-anchor="start">Query</text>
+<path d="M1400 752 V818" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="1414" y="792" class="s green" text-anchor="start">Decision</text>
+<text x="800" y="216" class="k blue" text-anchor="middle">POLICY EXCHANGE</text>
+<text x="800" y="242" class="s muted" text-anchor="middle">PAP ↔ PAP</text>
+<path d="M582 316 H1018" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<path d="M1018 380 H582" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="800" y="300" class="s blue" text-anchor="middle">Guardrails and scoped intent</text>
+<text x="800" y="354" class="s muted" text-anchor="middle">Every export passes the release gate</text>
+<text x="800" y="402" class="s blue" text-anchor="middle">Capabilities and loss reports</text>
+<text x="800" y="560" class="k green" text-anchor="middle">FEDERATED DECISIONS</text>
+<text x="800" y="586" class="s muted" text-anchor="middle">PDP ↔ PDP</text>
+<path d="M582 650 H1018" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<path d="M1018 706 H582" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="800" y="634" class="s green" text-anchor="middle">Delegated decision query</text>
+<text x="800" y="682" class="s muted" text-anchor="middle">Delegation is optional.</text>
+<text x="800" y="728" class="s green" text-anchor="middle">Scoped decision and expiry</text>
+<text x="800" y="830" class="k green" text-anchor="middle">RUNTIME TRAFFIC</text>
+<text x="800" y="854" class="s muted" text-anchor="middle">PEP ↔ PEP</text>
+<path d="M582 900 H1018" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<path d="M1018 956 H582" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="800" y="884" class="s green" text-anchor="middle">Service, tool or network request</text>
+<text x="800" y="932" class="s muted" text-anchor="middle">Each side enforces its own controls.</text>
+<text x="800" y="978" class="s green" text-anchor="middle">Response or denial</text>
+<path d="M340 1020 V1058" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<text x="352" y="1046" class="s gold" text-anchor="start">PDP and PEP events</text>
+<path d="M1300 1020 V1058" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<text x="1312" y="1046" class="s gold" text-anchor="start">Agreed audit events</text>
+<path d="M40 1125 H18 V290 H118" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<path d="M702 1125 H758" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<path d="M1082 1125 H1138" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+</svg>

@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1210" width="1600" height="1210" role="img" aria-labelledby="title desc">
+<title id="title">Modular Policy Administration Point (PAP) Architecture with AWS Cedar</title>
+<desc id="desc">Internal modular architecture of the DAM Policy Administration Point showing ingestion and intent authoring, domain vocabulary and bidirectional translators, PostgreSQL Policy Tree IR and AWS Cedar SMT formal analyzer, distribution pipelines, and monitoring feedback.</desc>
+<defs>
+<style>
+text{font-family:"Segoe UI",Arial,sans-serif;fill:#172e46;font-size:15.5px}
+.title{font-size:33px;font-weight:700}
+.h{font-size:20px;font-weight:700}
+.b{font-size:17px;font-weight:700}
+.k{font-size:13.5px;letter-spacing:1.5px;font-weight:700}
+.s{font-size:14.5px}
+.xs{font-size:13px}
+.muted{fill:#475d74}
+.blue{fill:#2059a4}
+.green{fill:#006959}
+.indigo{fill:#4c3299}
+.gold{fill:#954d10}
+.white{fill:#ffffff}
+path{stroke-linejoin:round;stroke-linecap:round}
+</style>
+<marker id="arr-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#2059a4"/></marker>
+<marker id="arr-indigo" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#4c3299"/></marker>
+<marker id="arr-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#006959"/></marker>
+<marker id="arr-gold" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#954d10"/></marker>
+</defs>
+
+<!-- Background -->
+<rect width="1600" height="1210" fill="#f6f8fb"/>
+
+<!-- Header -->
+<text x="40" y="42" class="k blue">DAM  /  PAP INTERNAL MODULE ARCHITECTURE (GEMINI)</text>
+<text x="40" y="86" class="title">Modular Policy Administration Point (PAP) Powered by AWS Cedar</text>
+<text x="40" y="118" class="s muted">Reusable modules decouple provider parsing, domain vocabularies, Cedar formal verification, PostgreSQL tree storage, distribution, and monitoring refinement.</text>
+
+<!-- ========================================================= -->
+<!-- COLUMN 1: 1. Authoring, Import & Admin Workbench          -->
+<!-- ========================================================= -->
+<rect x="36" y="146" width="356" height="632" rx="16" fill="#e6eefb" stroke="#c3d7f2"/>
+<text x="56" y="178" class="h blue">1. Intake &amp; Authoring</text>
+<text x="56" y="200" class="xs muted">Human intent, external imports &amp; admin UI</text>
+
+<!-- 1A: Task Intent Compiler -->
+<rect x="54" y="218" width="320" height="156" rx="12" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.4"/>
+<text x="72" y="246" class="b blue">Task Intent Guardrail Compiler</text>
+<text x="72" y="270" class="s">• Input: user task / accomplishment goal</text>
+<text x="72" y="293" class="s">• Maps required IT, AI &amp; network assets</text>
+<text x="72" y="316" class="s">• Synthesizes L7 access policies +</text>
+<text x="72" y="338" class="s">  L1–L6 NSG / firewall guardrail drafts</text>
+<text x="72" y="361" class="xs muted">Outputs draft Policy IR / Cedar</text>
+
+<!-- 1B: Provider Policy Importers -->
+<rect x="54" y="394" width="320" height="170" rx="12" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.4"/>
+<text x="72" y="422" class="b blue">External Policy Importers</text>
+<text x="72" y="446" class="s">• Isolated entry modules per platform:</text>
+<text x="72" y="469" class="xs">  AWS IAM/SG · Azure RBAC/NSG · GCP IAM/VPC</text>
+<text x="72" y="491" class="xs">  AI Model/Agent Providers · Device Policies</text>
+<text x="72" y="516" class="s">• Retains `condition_raw`, `raw_type`,</text>
+<text x="72" y="538" class="s">  `condition_json` &amp; source structure</text>
+
+<!-- 1C: Admin Review Workbench -->
+<rect x="54" y="584" width="320" height="174" rx="12" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.4"/>
+<text x="72" y="612" class="b blue">Human Admin Workbench (GUI)</text>
+<text x="72" y="636" class="s">• Inspect &amp; edit policy tree or Cedar DSL</text>
+<text x="72" y="659" class="s">• View tightness (subset/superset) &amp;</text>
+<text x="72" y="682" class="s">  counterexample witnesses from Cedar</text>
+<text x="72" y="705" class="s">• Inspect lossy-mapping warnings</text>
+<text x="72" y="728" class="s">• Approve &amp; promote guardrail revisions</text>
+
+<!-- ========================================================= -->
+<!-- COLUMN 2: 2. Domain Vocabulary & Translators              -->
+<!-- ========================================================= -->
+<rect x="416" y="146" width="356" height="632" rx="16" fill="#eaf4f2" stroke="#b8dfd5"/>
+<text x="436" y="178" class="h green">2. Vocabulary &amp; Translators</text>
+<text x="436" y="200" class="xs muted">Domain semantics &amp; bidirectional codecs</text>
+
+<!-- 2A: Domain Vocabulary & Cedar Schema Registry -->
+<rect x="434" y="218" width="320" height="186" rx="12" fill="#ffffff" stroke="#7ec0af" stroke-width="1.4"/>
+<text x="452" y="246" class="b green">Domain Vocabulary &amp; Schema</text>
+<text x="452" y="270" class="s">• Domain-specific canonical namespaces:</text>
+<text x="452" y="293" class="xs">  - Cloud IAM: Principal, Action, ARN/URN</text>
+<text x="452" y="314" class="xs">  - Network L1–L6: CIDR, Port, Proto, Zone</text>
+<text x="452" y="335" class="xs">  - AI/Agents: Model, Tool, Prompt, Data</text>
+<text x="452" y="360" class="s">• Generates typed **Cedar Entity Schema**</text>
+<text x="452" y="383" class="s">  &amp; CEL canonical attribute dictionary</text>
+
+<!-- 2B: Platform-Specific Translators -->
+<rect x="434" y="424" width="320" height="184" rx="12" fill="#ffffff" stroke="#7ec0af" stroke-width="1.4"/>
+<text x="452" y="452" class="b green">Platform Translators (DSL ↔ Target)</text>
+<text x="452" y="476" class="s">• Bidirectional adapters per target:</text>
+<text x="452" y="499" class="xs">  Cedar DSL / Tree IR ↔ AWS, Azure, GCP,</text>
+<text x="452" y="520" class="xs">  Firewall L1–L6, OAuth/AI Provider rules</text>
+<text x="452" y="545" class="s">• Classifies each mapped construct:</text>
+<text x="452" y="568" class="xs gold" font-weight="700">  Exact | Broader | Narrower | Unsupported</text>
+<text x="452" y="591" class="xs muted">Flags unexpressible conditions before export</text>
+
+<!-- 2C: Round-Trip Reimport Verifier -->
+<rect x="434" y="628" width="320" height="130" rx="12" fill="#ffffff" stroke="#7ec0af" stroke-width="1.4"/>
+<text x="452" y="656" class="b green">Round-Trip Fidelity Verifier</text>
+<text x="452" y="680" class="s">• Re-imports emitted target policy into IR</text>
+<text x="452" y="703" class="s">• Sends Source vs Re-imported Target to</text>
+<text x="452" y="726" class="s">  Cedar Analyzer to catch export drift</text>
+
+<!-- ========================================================= -->
+<!-- COLUMN 3: 3. Core IR, Storage & AWS Cedar Engine          -->
+<!-- ========================================================= -->
+<rect x="796" y="146" width="400" height="632" rx="16" fill="#efeafd" stroke="#c1b2f2"/>
+<text x="816" y="178" class="h indigo">3. Core IR &amp; AWS Cedar Engine</text>
+<text x="816" y="200" class="xs muted">Canonical persistence, set reduction &amp; formal proof</text>
+
+<!-- 3A: Policy Tree Store (PostgreSQL) -->
+<rect x="816" y="218" width="360" height="154" rx="12" fill="#ffffff" stroke="#9982e0" stroke-width="1.5"/>
+<text x="834" y="246" class="b indigo">Policy Tree &amp; IR Store (PostgreSQL)</text>
+<text x="834" y="270" class="s">• Evolved `db/policy.sql` tree model:</text>
+<text x="834" y="293" class="xs">  `AND` / `OR` / `NOT` + `ALLOW` / `DENY` nodes</text>
+<text x="834" y="316" class="s">• Leaves store `condition_raw`, `raw_type`,</text>
+<text x="834" y="339" class="s">  `condition_json`, `condition_cel` &amp; `Cedar DSL`</text>
+<text x="834" y="361" class="xs muted">Revisions, parent links, child_position</text>
+
+<!-- 3B: Symbolic Reducer & CEL Bridge -->
+<rect x="816" y="392" width="360" height="132" rx="12" fill="#ffffff" stroke="#9982e0" stroke-width="1.5"/>
+<text x="834" y="420" class="b indigo">Symbolic Set Reducer &amp; CEL Bridge</text>
+<text x="834" y="444" class="s">• Bottom-up reduction (singleton collapse,</text>
+<text x="834" y="467" class="s">  De Morgan, associative flatten, stable sort)</text>
+<text x="834" y="490" class="s">• Preserves `Allow` (OR) &amp; `Deny` (NOT-OR)</text>
+<text x="834" y="512" class="xs muted">Symbolic equivalence without request eval</text>
+
+<!-- 3C: AWS Cedar Core & Formal Analyzer -->
+<rect x="816" y="544" width="360" height="214" rx="12" fill="#ffffff" stroke="#4c3299" stroke-width="2.2"/>
+<text x="834" y="572" class="b indigo">AWS Cedar Core &amp; Formal Analyzer</text>
+<text x="834" y="596" class="s">• <tspan font-weight="700">Cedar Compiler:</tspan> validates `permit`/`forbid`</text>
+<text x="834" y="618" class="s">  DSL against Domain Entity Schema</text>
+<text x="834" y="643" class="s">• <tspan font-weight="700">SMT / Automated Reasoning Engine:</tspan></text>
+<text x="846" y="666" class="xs">✓ <tspan font-weight="700">Equivalent</tspan>  (P₁ ≡ P₂)</text>
+<text x="846" y="688" class="xs">✓ <tspan font-weight="700">More Permissive</tspan>  (Superset: P₁ ⊃ P₂)</text>
+<text x="846" y="710" class="xs">✓ <tspan font-weight="700">Less Permissive</tspan>  (Subset / Tighter: P₁ ⊂ P₂)</text>
+<text x="846" y="732" class="xs">✓ <tspan font-weight="700">Incomparable</tspan> → Counterexample Witnesses</text>
+<text x="834" y="751" class="xs muted">Picks out exact principal/action/resource/context diffs</text>
+
+<!-- ========================================================= -->
+<!-- COLUMN 4: 4. Distribution & Publication                   -->
+<!-- ========================================================= -->
+<rect x="1220" y="146" width="344" height="632" rx="16" fill="#e6eefb" stroke="#c3d7f2"/>
+<text x="1240" y="178" class="h blue">4. Distribution &amp; Sync</text>
+<text x="1240" y="200" class="xs muted">Gated rollout to PAPs, PDPs &amp; components</text>
+
+<!-- 4A: Release Gate & Bundle Builder -->
+<rect x="1238" y="218" width="308" height="146" rx="12" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.4"/>
+<text x="1256" y="246" class="b blue">Release Gate &amp; Bundler</text>
+<text x="1256" y="270" class="s">• Requires Cedar diff + admin sign-off</text>
+<text x="1256" y="293" class="s">• Blocks unacknowledged lossy exports</text>
+<text x="1256" y="316" class="s">• Splits bundles by target capability</text>
+<text x="1256" y="339" class="s">  (L7 access vs L1–L6 network rules)</text>
+
+<!-- 4B: External PAP Distributors -->
+<rect x="1238" y="384" width="308" height="176" rx="12" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.4"/>
+<text x="1256" y="412" class="b blue">External PAP Distributors</text>
+<text x="1256" y="436" class="s">• Pushes native translated policies via</text>
+<text x="1256" y="458" class="s">  platform APIs &amp; portals:</text>
+<text x="1256" y="481" class="xs">  - AWS Organizations / IAM accounts</text>
+<text x="1256" y="502" class="xs">  - Azure Policy/RBAC &amp; GCP IAM</text>
+<text x="1256" y="523" class="xs">  - External SaaS &amp; AI Service PAPs</text>
+
+<!-- 4C: PDP & Direct Component Publishers -->
+<rect x="1238" y="580" width="308" height="178" rx="12" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.4"/>
+<text x="1256" y="608" class="b blue">PDP &amp; PEP Publishers</text>
+<text x="1256" y="632" class="s">• Pushes Cedar policy + entity bundles</text>
+<text x="1256" y="654" class="s">  to Enterprise PDPs (OAuth / AuthZEN)</text>
+<text x="1256" y="677" class="s">• Active push via component APIs to</text>
+<text x="1256" y="699" class="s">  firewalls, cloud NSGs, devices &amp;</text>
+<text x="1256" y="721" class="s">  AI agent gateways (PEPs)</text>
+
+<!-- ========================================================= -->
+<!-- FLOW ARROWS BETWEEN COLUMNS 1 → 2 → 3 → 4                 -->
+<!-- ========================================================= -->
+<!-- 1A -> 2A (Intent draft uses vocab/schema) -->
+<path d="M374 290 H432" fill="none" stroke="#2059a4" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+<!-- 1B -> 2B (Imported native policy to translator) -->
+<path d="M374 475 H432" fill="none" stroke="#2059a4" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+<!-- 1B -> 3A (Also preserve raw source tree directly in DB) -->
+<path d="M374 415 H396 V209 H806 V275 H814" fill="none" stroke="#4c3299" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-indigo)"/>
+<!-- 2A -> 3C (Cedar Schema to Cedar Core) -->
+<path d="M754 328 H780 V580 H814" fill="none" stroke="#006959" stroke-width="2.2" marker-end="url(#arr-green)"/>
+<!-- 2B -> 3A (Translated Tree/DSL to Store) -->
+<path d="M754 468 H790 V315 H814" fill="none" stroke="#006959" stroke-width="2.4" marker-end="url(#arr-green)"/>
+<!-- 3A -> 3B -> 3C (Vertical flow inside Core) -->
+<path d="M996 372 V390" fill="none" stroke="#4c3299" stroke-width="2.4" marker-end="url(#arr-indigo)"/>
+<path d="M996 524 V542" fill="none" stroke="#4c3299" stroke-width="2.4" marker-end="url(#arr-indigo)"/>
+<!-- 3C -> 1C (Diffs, tightness & witnesses back to Admin Workbench) -->
+<path d="M816 696 H786 V768 H398 V672 H376" fill="none" stroke="#4c3299" stroke-width="2.4" marker-end="url(#arr-indigo)"/>
+<text x="595" y="790" class="xs indigo" text-anchor="middle">Equivalence, tightness &amp; counterexample witnesses</text>
+<!-- 2B -> 2C -> 3C (Emit -> Reimport -> Compare) -->
+<path d="M594 608 V626" fill="none" stroke="#006959" stroke-width="2.2" marker-end="url(#arr-green)"/>
+<path d="M754 672 H814" fill="none" stroke="#006959" stroke-width="2.2" marker-end="url(#arr-green)"/>
+<!-- 3A / 3C -> 4A (Approved policy + verification proof to Release Gate) -->
+<path d="M1176 286 H1236" fill="none" stroke="#4c3299" stroke-width="2.4" marker-end="url(#arr-indigo)"/>
+<!-- 4A -> 4B & 4C -->
+<path d="M1392 364 V382" fill="none" stroke="#2059a4" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+<path d="M1238 320 H1203 V650 H1236" fill="none" stroke="#2059a4" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+<!-- 2B <-> 4B dashed route via bottom gutter (avoids crossing Column 3 text) -->
+<path d="M754 498 H778 V798 H1213 V482 H1236" fill="none" stroke="#006959" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arr-green)"/>
+
+<!-- ========================================================= -->
+<!-- SECTION 5: Monitoring Feedback & Refinement Loop          -->
+<!-- ========================================================= -->
+<rect x="36" y="814" width="1528" height="176" rx="16" fill="#fff2df" stroke="#e5c185" stroke-width="1.5"/>
+<text x="56" y="846" class="h gold">5. Security Monitoring Integration &amp; Guardrail Refinement Loop</text>
+<text x="690" y="846" class="xs muted">Connects runtime PEP/PDP/Firewall telemetry back into PAP verification</text>
+
+<rect x="56" y="866" width="460" height="104" rx="12" fill="#ffffff" stroke="#e5c185"/>
+<text x="74" y="894" class="b gold">Telemetry &amp; Guardrail Correlator</text>
+<text x="74" y="918" class="s">• Ingests PDP decisions, PEP denials &amp; L1–L6 logs</text>
+<text x="74" y="941" class="s">• Evaluates events against active DAM guardrails</text>
+<text x="74" y="962" class="xs muted">Turns static guardrails into a live security baseline</text>
+
+<rect x="566" y="866" width="470" height="104" rx="12" fill="#ffffff" stroke="#e5c185"/>
+<text x="584" y="894" class="b gold">Anomaly &amp; Drift Classifier</text>
+<text x="584" y="918" class="s">• Guardrail Violation → Attack OR Overly Tight Rule</text>
+<text x="584" y="941" class="s">• Anomalous Permit → Overly Permissive Guardrail</text>
+<text x="584" y="962" class="xs muted">Surfaces suspected gaps with concrete event traces</text>
+
+<rect x="1086" y="866" width="458" height="104" rx="12" fill="#ffffff" stroke="#e5c185"/>
+<text x="1104" y="894" class="b gold">Guardrail Patch Proposer</text>
+<text x="1104" y="918" class="s">• Generates candidate tighten / relax rule deltas</text>
+<text x="1104" y="941" class="s">• Sends to Cedar Analyzer + Admin Workbench to</text>
+<text x="1104" y="962" class="s">  prove patch fixes anomaly without unintended scope</text>
+
+<path d="M516 918 H564" fill="none" stroke="#954d10" stroke-width="2.4" marker-end="url(#arr-gold)"/>
+<path d="M1036 918 H1084" fill="none" stroke="#954d10" stroke-width="2.4" marker-end="url(#arr-gold)"/>
+
+<!-- Feedback arrow from Patch Proposer back to Admin Workbench & Cedar Analyzer -->
+<path d="M1315 970 V998 H18 V670 H52" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#arr-gold)"/>
+<text x="40" y="1018" class="xs gold">Proposed guardrail refinements → Admin Workbench &amp; Cedar Analyzer (prove Less/More Permissive impact before redeployment)</text>
+
+<!-- ========================================================= -->
+<!-- FOOTER: Why AWS Cedar + CEL/Tree Hybrid                   -->
+<!-- ========================================================= -->
+<rect x="36" y="1040" width="1528" height="142" rx="14" fill="#ffffff" stroke="#d5e0ee"/>
+<text x="56" y="1070" class="b indigo">Why AWS Cedar + Policy Tree IR + CEL Enables All PAP Requirements</text>
+<text x="56" y="1097" class="s">1. <tspan font-weight="700">Bounded, Decidable DSL:</tspan> Unlike Turing-complete engines, Cedar guarantees termination and enables SMT-backed formal analysis for</text>
+<text x="76" y="1119" class="s">Equivalent, More Permissive (Superset), Less Permissive (Subset), and Incomparable checks with concrete counterexample witnesses.</text>
+<text x="56" y="1144" class="s">2. <tspan font-weight="700">Lossless Multi-Provider Storage:</tspan> `db/policy.sql` + `condition_raw` / `condition_json` / `condition_cel` retain exact native syntax when a</text>
+<text x="76" y="1166" class="s">provider construct is outside Cedar's schema, while Domain Translators bridge Cedar DSL ↔ AWS, Azure, GCP, L1–L6 firewalls &amp; AI agents.</text>
+</svg>

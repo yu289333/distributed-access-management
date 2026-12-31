@@ -1,146 +1,233 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1020" viewBox="0 0 1500 1020" role="img" aria-labelledby="title">
-  <title id="title">Policy normalization architecture</title>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
-    </marker>
-    <style>
-      .title { font: 700 30px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0f172a; }
-      .subtitle { font: 400 16px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #475569; }
-      .box-title { font: 700 17px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0f172a; }
-      .box-text { font: 400 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #334155; }
-      .mono { font: 500 12.5px "SFMono-Regular", Menlo, Consolas, monospace; fill: #1e293b; }
-      .label { font: 500 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #475569; }
-      .note { font: 400 12.5px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #64748b; }
-      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; }
-      .dashed { stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 6 5; fill: none; }
-      .interfaces { fill: #eff6ff; stroke: #93c5fd; }
-      .providers { fill: #f0fdf4; stroke: #86efac; }
-      .core { fill: #faf5ff; stroke: #c4b5fd; }
-      .conditions { fill: #fdf4ff; stroke: #e9a8f5; }
-      .persistence { fill: #fff7ed; stroke: #fdba74; }
-      .database { fill: #f1f5f9; stroke: #94a3b8; }
-      .draft { fill: #f8fafc; stroke: #94a3b8; }
-    </style>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1460" width="1600" height="1460" role="img" aria-labelledby="title desc">
+<title id="title">Distributed Access Manager (DAM) Unified System Architecture</title>
+<desc id="desc">Multi-tenant DAM SaaS hosting an isolated Policy Administration Point (PAP) per enterprise, interoperating with Enterprise-managed PDPs and L1-L7 PEPs as well as Cloud, SaaS, and AI Service Provider PAPs, PDPs, and PEPs. Includes closed-loop monitoring and an AWS Cedar-backed core IR.</desc>
+<defs>
+<style>
+text{font-family:"Segoe UI",Arial,sans-serif;fill:#172e46;font-size:16px}
+.kick{font-size:15px;letter-spacing:1.8px;font-weight:700}
+.title{font-size:36px;font-weight:700}
+.h{font-size:23px;font-weight:700}
+.b{font-size:18px;font-weight:700}
+.k{font-size:13.5px;letter-spacing:1.6px;font-weight:700}
+.s{font-size:15px}
+.xs{font-size:13.5px}
+.muted{fill:#475d74}
+.blue{fill:#2059a4}
+.green{fill:#006959}
+.indigo{fill:#4c3299}
+.gold{fill:#954d10}
+.white{fill:#ffffff}
+path{stroke-linejoin:round;stroke-linecap:round}
+</style>
+<marker id="m-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#2059a4"/></marker>
+<marker id="m-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#006959"/></marker>
+<marker id="m-gold" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#954d10"/></marker>
+<marker id="m-indigo" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#4c3299"/></marker>
+</defs>
 
-  <text x="40" y="46" class="title">Policy normalization architecture</text>
-  <text x="40" y="74" class="subtitle">Provider policy → neutral tree → PostgreSQL → Boolean reduction → provider document · PR #8</text>
+<rect width="1600" height="1460" fill="#f6f8fb"/>
 
-  <!-- Row 1: interfaces -->
-  <rect x="40" y="104" width="440" height="112" rx="12" class="interfaces"/>
-  <text x="60" y="132" class="box-title">Interfaces</text>
-  <text x="60" y="156" class="mono">src/providers/*/entry.py · src/providers/*/emitter.py</text>
-  <text x="60" y="176" class="box-text">CLI: parse --dry-run / emit tree</text>
-  <text x="60" y="196" class="box-text">src/cli.py run_cli · run_emit_cli</text>
+<!-- Header -->
+<text x="44" y="42" class="kick blue">DAM  /  UNIFIED SYSTEM ARCHITECTURE</text>
+<text x="44" y="92" class="title">Tenant PAPs in DAM SaaS, Enforcement Across Enterprise &amp; Providers</text>
+<text x="44" y="128" class="s muted">Each enterprise runs an isolated PAP in DAM SaaS. Enterprises and external providers retain authority over their own PDPs and L1–L7 PEPs.</text>
 
-  <rect x="510" y="104" width="440" height="112" rx="12" class="interfaces"/>
-  <text x="530" y="132" class="box-title">HTTP service</text>
-  <text x="530" y="156" class="mono">src/server.py</text>
-  <text x="530" y="176" class="box-text">POST /policies?provider=…&amp;canonical=1</text>
-  <text x="530" y="196" class="box-text">GET /policies/&lt;id&gt; · GET /healthz</text>
+<!-- ========================================================= -->
+<!-- TOP-LEFT: DAM SaaS (Multi-Tenant Control Plane)           -->
+<!-- ========================================================= -->
+<rect x="40" y="160" width="540" height="298" rx="16" fill="#efeafa" stroke="#d5c9f2"/>
+<text x="72" y="198" class="h indigo">DAM SaaS (Multi-Tenant)</text>
+<text x="72" y="224" class="xs muted">One isolated PAP application workspace per enterprise tenant</text>
 
-  <rect x="980" y="104" width="480" height="112" rx="12" class="interfaces"/>
-  <text x="1000" y="132" class="box-title">Deployment &amp; CI</text>
-  <text x="1000" y="156" class="mono">Dockerfile · docker-compose.yml</text>
-  <text x="1000" y="176" class="box-text">PostgreSQL 16 service in GitHub Actions</text>
-  <text x="1000" y="196" class="box-text">python -m unittest discover -s tests</text>
+<!-- Stacked tenant cards -->
+<rect x="92" y="242" width="468" height="184" rx="16" fill="#f7f4fd" stroke="#d6ccf0" stroke-width="1.4"/>
+<rect x="84" y="250" width="468" height="184" rx="16" fill="#f7f4fd" stroke="#d6ccf0" stroke-width="1.4"/>
+<rect x="76" y="258" width="468" height="184" rx="16" fill="#ffffff" stroke="#a690e6" stroke-width="1.8"/>
+<text x="96" y="290" class="b indigo">Tenant PAP Application</text>
+<text x="96" y="317" class="s">• Compile task intent into L7 access + L1–L6 firewall rules</text>
+<text x="96" y="341" class="s">• Import &amp; translate AWS, Azure, GCP, and AI provider policies</text>
+<text x="96" y="365" class="s">• Verify equivalence, tightness &amp; witnesses (AWS Cedar + cvc5)</text>
+<text x="96" y="389" class="s">• Human admin review, loss waivers, release gate &amp; drift sync</text>
+<text x="96" y="416" class="xs muted">Authoring, translation &amp; formal proof only — never evaluates live requests</text>
 
-  <!-- Row 2: provider adapters -->
-  <rect x="40" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="60" y="302" class="box-title">AWS adapter</text>
-  <text x="60" y="326" class="mono">providers/aws/parser.py</text>
-  <text x="60" y="346" class="mono">providers/aws/emitter.py</text>
-  <text x="60" y="366" class="mono">providers/aws/cel.py</text>
+<!-- ========================================================= -->
+<!-- BOTTOM-LEFT: Enterprise Environment (Customer-Managed)    -->
+<!-- ========================================================= -->
+<rect x="40" y="492" width="540" height="534" rx="16" fill="#e6eefb" stroke="#c3d7f2"/>
+<text x="72" y="530" class="h blue">Enterprise Environment</text>
+<text x="72" y="556" class="xs muted">Owned &amp; operated by the enterprise (cloud, on-prem, endpoints)</text>
 
-  <rect x="400" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="420" y="302" class="box-title">Azure adapter</text>
-  <text x="420" y="326" class="mono">providers/azure/parser.py</text>
-  <text x="420" y="346" class="mono">providers/azure/emitter.py</text>
-  <text x="420" y="366" class="mono">providers/azure/cel.py</text>
+<!-- Enterprise PDP -->
+<rect x="76" y="582" width="468" height="156" rx="16" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.6"/>
+<text x="96" y="614" class="b blue">Enterprise PDP (Policy Decision Point)</text>
+<text x="96" y="641" class="s">• Load approved Cedar / rule bundles &amp; identity context</text>
+<text x="96" y="665" class="s">• Answer PEP AuthZ queries via OAuth / OIDC / AuthZEN / gRPC</text>
+<text x="96" y="689" class="s">• Federate scoped queries to Provider PDPs when applicable</text>
+<text x="96" y="713" class="s">• Distribute supported rules to capable local components</text>
 
-  <rect x="760" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="780" y="302" class="box-title">GCP adapter</text>
-  <text x="780" y="326" class="mono">providers/gcp/parser.py</text>
-  <text x="780" y="346" class="mono">providers/gcp/emitter.py</text>
-  <text x="780" y="366" class="box-text">no CEL translator</text>
+<!-- Enterprise PEPs -->
+<rect x="76" y="810" width="468" height="190" rx="16" fill="#ffffff" stroke="#8fb3e3" stroke-width="1.6"/>
+<text x="96" y="842" class="b blue">Enterprise PEPs &amp; Network Controls (L1–L7)</text>
+<text x="96" y="869" class="s">• L7: Enterprise apps, personal devices, AI models &amp; agents</text>
+<text x="96" y="893" class="s">• L1–L6: VPC/host firewalls, security groups &amp; cloud NSGs</text>
+<text x="96" y="917" class="s">• Enforce PDP decisions or pushed native component rules</text>
+<text x="96" y="941" class="s">• Send authorized requests with scoped identity context</text>
+<text x="96" y="965" class="s">• Emit access/network telemetry with active revision ID</text>
 
-  <rect x="1120" y="274" width="340" height="112" rx="12" class="providers"/>
-  <text x="1140" y="302" class="box-title">Shared adapter helpers</text>
-  <text x="1140" y="326" class="mono">providers/common.py</text>
-  <text x="1140" y="346" class="box-text">check_provider() · read_raw()</text>
-  <text x="1140" y="366" class="box-text">CLI runner reused by all emitters</text>
+<!-- ========================================================= -->
+<!-- RIGHT: Cloud, SaaS & AI Service Providers                 -->
+<!-- ========================================================= -->
+<rect x="1020" y="160" width="540" height="866" rx="16" fill="#e3f3ef" stroke="#b8dfd5"/>
+<text x="1052" y="198" class="h green">Cloud, SaaS &amp; AI Service Providers</text>
+<text x="1052" y="224" class="xs muted">AWS, Azure, GCP, SaaS platforms &amp; AI model/agent services</text>
 
-  <!-- Row 3: tree core and conditions -->
-  <rect x="40" y="444" width="850" height="132" rx="12" class="core"/>
-  <text x="60" y="472" class="box-title">Tree core</text>
-  <text x="60" y="496" class="mono">src/tree.py</text>
-  <text x="60" y="518" class="box-text">COLUMNS · make_node · validate_tree(check_source) · strip_database_ids</text>
-  <text x="60" y="538" class="box-text">canonicalize: Boolean rewrites, fixpoint, protects explicit child_position</text>
-  <text x="60" y="558" class="box-text">AND / OR / NOT only · AWS deny = AND(OR(allows), NOT(OR(denies)))</text>
+<!-- Provider PAP -->
+<rect x="1056" y="258" width="468" height="184" rx="16" fill="#ffffff" stroke="#7ec0af" stroke-width="1.6"/>
+<text x="1076" y="290" class="b green">Provider PAP / Control Plane</text>
+<text x="1076" y="317" class="s">• Expose native IAM, NSG &amp; AI guardrail APIs / portals</text>
+<text x="1076" y="341" class="s">• Advertise supported dialects, limits &amp; domain vocabulary</text>
+<text x="1076" y="365" class="s">• Validate proposed rules against provider constraints</text>
+<text x="1076" y="389" class="s">• Accept, reject, or report lossy-mapping diagnostics</text>
 
-  <rect x="920" y="444" width="540" height="132" rx="12" class="conditions"/>
-  <text x="940" y="472" class="box-title">Condition layer</text>
-  <text x="940" y="496" class="mono">conditions/source.py · format.py · cel.py</text>
-  <text x="940" y="516" class="mono">conditions/expression.py</text>
-  <text x="940" y="538" class="box-text">normalize raw/JSON · literal formatting · CEL enrichment</text>
-  <text x="940" y="558" class="box-text">CEL = source-value comparison, not request evaluation</text>
+<!-- Provider PDP -->
+<rect x="1056" y="582" width="468" height="156" rx="16" fill="#ffffff" stroke="#7ec0af" stroke-width="1.6"/>
+<text x="1076" y="614" class="b green">Provider PDP</text>
+<text x="1076" y="641" class="s">• Validate delegated caller, audience &amp; requested scope</text>
+<text x="1076" y="665" class="s">• Evaluate provider policy + agreed enterprise guardrails</text>
+<text x="1076" y="689" class="s">• Return scoped decision, obligations, reason &amp; expiry</text>
+<text x="1076" y="713" class="s">• Distribute supported rules to provider PEPs</text>
 
-  <!-- Row 4: persistence -->
-  <rect x="40" y="636" width="420" height="112" rx="12" class="persistence"/>
-  <text x="60" y="664" class="box-title">Write path</text>
-  <text x="60" y="688" class="mono">postgres/store.py</text>
-  <text x="60" y="708" class="box-text">insert_policy_tree / write_policy_tree</text>
-  <text x="60" y="728" class="box-text">strict validate_tree before any row</text>
+<!-- Provider PEPs -->
+<rect x="1056" y="810" width="468" height="190" rx="16" fill="#ffffff" stroke="#7ec0af" stroke-width="1.6"/>
+<text x="1076" y="842" class="b green">Provider PEPs (L1–L7 Boundaries)</text>
+<text x="1076" y="869" class="s">• SaaS APIs, LLMs, AI model endpoints &amp; MCP/agent tools</text>
+<text x="1076" y="893" class="s">• Cloud VPC firewalls, security groups &amp; data stores</text>
+<text x="1076" y="917" class="s">• Apply native controls or query the Provider PDP</text>
+<text x="1076" y="941" class="s">• Enforce access to data, models, tools &amp; networks</text>
+<text x="1076" y="965" class="s">• Export agreed audit &amp; telemetry events</text>
 
-  <rect x="480" y="636" width="420" height="112" rx="12" class="persistence"/>
-  <text x="500" y="664" class="box-title">Read path</text>
-  <text x="500" y="688" class="mono">postgres/export.py</text>
-  <text x="500" y="708" class="box-text">WITH RECURSIVE, explicit COLUMNS</text>
-  <text x="500" y="728" class="box-text">structure-only validation, no DB ids</text>
+<!-- ========================================================= -->
+<!-- INTERNAL VERTICAL FLOWS (ENTERPRISE & PROVIDER)           -->
+<!-- ========================================================= -->
+<!-- Enterprise PAP -> Enterprise PDP -->
+<path d="M460 442 V580" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="448" y="476" class="xs blue" text-anchor="end">Publish approved bundles</text>
 
-  <rect x="920" y="636" width="280" height="112" rx="12" class="persistence"/>
-  <text x="940" y="664" class="box-title">Backfill</text>
-  <text x="940" y="688" class="mono">postgres/backfill.py</text>
-  <text x="940" y="708" class="mono">src/cli.py</text>
-  <text x="940" y="728" class="box-text">fill missing CEL</text>
+<!-- Enterprise PAP -> Enterprise PEPs (direct component APIs) -->
+<path d="M76 350 H54 V905 H74" fill="none" stroke="#2059a4" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#m-blue)"/>
+<text x="64" y="640" class="xs blue" text-anchor="middle" transform="rotate(-90 64 640)">Direct component APIs</text>
 
-  <rect x="1220" y="636" width="240" height="112" rx="12" class="persistence"/>
-  <text x="1240" y="664" class="box-title">Schema</text>
-  <text x="1240" y="688" class="mono">db/policy.sql</text>
-  <text x="1240" y="708" class="box-text">adjacency list</text>
-  <text x="1240" y="728" class="box-text">no migrations</text>
+<!-- Enterprise PDP <-> PEPs -->
+<path d="M160 738 V808" fill="none" stroke="#2059a4" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#m-blue)"/>
+<text x="172" y="780" class="xs blue">Rules</text>
+<path d="M310 810 V740" fill="none" stroke="#006959" stroke-width="2.4" marker-end="url(#m-green)"/>
+<text x="322" y="780" class="xs green">Query</text>
+<path d="M455 738 V808" fill="none" stroke="#006959" stroke-width="2.4" marker-end="url(#m-green)"/>
+<text x="467" y="780" class="xs green">Decision</text>
 
-  <!-- Row 5: database -->
-  <rect x="40" y="800" width="1420" height="88" rx="12" class="database"/>
-  <text x="60" y="828" class="box-title">PostgreSQL: policy(id, parent, …)</text>
-  <text x="60" y="852" class="mono">name · display_name · comment · provider · provider_detail · "operator_onChildren"</text>
-  <text x="60" y="872" class="mono">condition_raw · condition_cel · condition_json · condition_raw_type · child_position</text>
+<!-- Provider PAP -> Provider PDP -->
+<path d="M1140 442 V580" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="1152" y="476" class="xs blue">Publish approved rules</text>
 
-  <!-- Arrows -->
-  <line x1="750" y1="216" x2="750" y2="268" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="248" class="label">source JSON / tree JSON</text>
+<!-- Provider PAP -> Provider PEPs (native APIs) -->
+<path d="M1524 350 H1546 V905 H1526" fill="none" stroke="#2059a4" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#m-blue)"/>
+<text x="1536" y="640" class="xs blue" text-anchor="middle" transform="rotate(90 1536 640)">Native APIs</text>
 
-  <line x1="750" y1="386" x2="750" y2="438" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="418" class="label">node dictionaries</text>
+<!-- Provider PDP <-> PEPs -->
+<path d="M1140 738 V808" fill="none" stroke="#2059a4" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#m-blue)"/>
+<text x="1152" y="780" class="xs blue">Rules</text>
+<path d="M1290 810 V740" fill="none" stroke="#006959" stroke-width="2.4" marker-end="url(#m-green)"/>
+<text x="1302" y="780" class="xs green">Query</text>
+<path d="M1435 738 V808" fill="none" stroke="#006959" stroke-width="2.4" marker-end="url(#m-green)"/>
+<text x="1447" y="780" class="xs green">Decision</text>
 
-  <line x1="750" y1="576" x2="750" y2="630" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="608" class="label">write strict · read structure-only</text>
+<!-- ========================================================= -->
+<!-- CENTER INTEROPERABILITY LANES                             -->
+<!-- ========================================================= -->
+<!-- Lane 1: PAP <-> PAP -->
+<rect x="602" y="258" width="396" height="184" rx="14" fill="#ffffff" stroke="#d5e0ee"/>
+<text x="800" y="286" class="k blue" text-anchor="middle">1. POLICY EXCHANGE (PAP ↔ PAP)</text>
+<path d="M546 318 H1054" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="800" y="310" class="xs blue" text-anchor="middle">Approved guardrails &amp; scoped intent</text>
+<text x="800" y="352" class="xs muted" text-anchor="middle">Every export passes release gate + loss check</text>
+<path d="M1054 388 H546" fill="none" stroke="#2059a4" stroke-width="2.6" marker-end="url(#m-blue)"/>
+<text x="800" y="414" class="xs blue" text-anchor="middle">Import native policies, vocabularies &amp; gaps</text>
 
-  <line x1="750" y1="748" x2="750" y2="794" class="arrow" marker-end="url(#arrow)"/>
-  <text x="766" y="778" class="label">one row per node</text>
+<!-- Lane 2: PDP <-> PDP -->
+<rect x="602" y="582" width="396" height="156" rx="14" fill="#ffffff" stroke="#d5e0ee"/>
+<text x="800" y="610" class="k green" text-anchor="middle">2. FEDERATED DECISIONS (PDP ↔ PDP)</text>
+<path d="M546 644 H1054" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="800" y="635" class="xs green" text-anchor="middle">Delegated query (OAuth / OIDC / AuthZEN)</text>
+<text x="800" y="676" class="xs muted" text-anchor="middle">Delegation is optional per agreed scope</text>
+<path d="M1054 708 H546" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="800" y="730" class="xs green" text-anchor="middle">Scoped decision, obligations &amp; expiry</text>
 
-  <path d="M 890 510 L 914 510" class="arrow" marker-end="url(#arrow)"/>
-  <text x="895" y="500" class="note">CEL</text>
+<!-- Lane 3: PEP <-> PEP -->
+<rect x="602" y="810" width="396" height="190" rx="14" fill="#ffffff" stroke="#d5e0ee"/>
+<text x="800" y="838" class="k green" text-anchor="middle">3. RUNTIME TRAFFIC (PEP ↔ PEP)</text>
+<path d="M546 876 H1054" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="800" y="867" class="xs green" text-anchor="middle">API, LLM, agent tool, or L1–L6 request</text>
+<text x="800" y="914" class="xs muted" text-anchor="middle">Each owner enforces its own boundary controls</text>
+<path d="M1054 950 H546" fill="none" stroke="#006959" stroke-width="2.6" marker-end="url(#m-green)"/>
+<text x="800" y="974" class="xs green" text-anchor="middle">Authorized response or policy denial</text>
 
-  <!-- Notes -->
-  <rect x="40" y="910" width="700" height="80" rx="10" class="draft" stroke-dasharray="6 5"/>
-  <text x="60" y="936" class="box-title">Draft: cross-cloud (#5)</text>
-  <text x="60" y="958" class="box-text">Neutral atoms/statements and AWS → Azure translation.</text>
-  <text x="60" y="976" class="box-text">Not part of the same-provider morph described above.</text>
+<!-- ========================================================= -->
+<!-- MONITORING & CLOSED-LOOP GUARDRAIL REFINEMENT BAND        -->
+<!-- ========================================================= -->
+<rect x="40" y="1062" width="1520" height="136" rx="16" fill="#fff2df" stroke="#e5c185" stroke-width="1.5"/>
+<text x="64" y="1098" class="b gold">Monitoring &amp; Refinement</text>
+<text x="64" y="1124" class="xs gold">Events from both domains.</text>
+<text x="64" y="1146" class="xs gold">Drafts return to Tenant PAP.</text>
 
-  <rect x="760" y="910" width="700" height="80" rx="10" class="draft"/>
-  <text x="780" y="936" class="box-title">Verification</text>
-  <text x="780" y="958" class="box-text">126 tests · 2,500 generated Boolean trees · provider round-trips</text>
-  <text x="780" y="976" class="box-text">HTTP/DB tests run against PostgreSQL 16 in CI.</text>
+<rect x="340" y="1076" width="370" height="108" rx="14" fill="#ffffff" stroke="#e8c79b" stroke-width="1.4"/>
+<text x="358" y="1106" class="b gold">1. Correlate</text>
+<text x="358" y="1132" class="s">Compare PDP decisions &amp; PEP / L1–L6</text>
+<text x="358" y="1154" class="s">events against active DAM guardrails</text>
+
+<rect x="755" y="1076" width="370" height="108" rx="14" fill="#ffffff" stroke="#e8c79b" stroke-width="1.4"/>
+<text x="773" y="1106" class="b gold">2. Classify</text>
+<text x="773" y="1132" class="s">Blocked: attack or overly tight rule.</text>
+<text x="773" y="1154" class="s">Permitted anomaly: overly loose rule.</text>
+
+<rect x="1170" y="1076" width="366" height="108" rx="14" fill="#ffffff" stroke="#e8c79b" stroke-width="1.4"/>
+<text x="1188" y="1106" class="b gold">3. Propose &amp; Prove</text>
+<text x="1188" y="1132" class="s">Draft tighter or looser rule patch and</text>
+<text x="1188" y="1154" class="s">prove diff via Cedar before rollout</text>
+
+<!-- Telemetry Arrows -->
+<path d="M310 1026 V1060" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<text x="322" y="1050" class="xs gold">Enterprise PDP &amp; PEP telemetry</text>
+<path d="M1290 1026 V1060" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+<text x="1302" y="1050" class="xs gold">Agreed provider audit events</text>
+
+<path d="M710 1130 H753" fill="none" stroke="#954d10" stroke-width="2.4" marker-end="url(#m-gold)"/>
+<path d="M1125 1130 H1168" fill="none" stroke="#954d10" stroke-width="2.4" marker-end="url(#m-gold)"/>
+
+<!-- Feedback loop back to Tenant PAP in DAM SaaS -->
+<path d="M40 1130 H18 V350 H74" fill="none" stroke="#954d10" stroke-width="2.6" marker-end="url(#m-gold)"/>
+
+<!-- Legend -->
+<text x="44" y="1232" class="xs muted">Blue: policy &amp; config distribution (dashed = direct component APIs). Green: runtime queries &amp; traffic. Gold: monitoring telemetry &amp; guardrail refinement loop.</text>
+
+<!-- ========================================================= -->
+<!-- INVARIANTS & CORE POLICY IR FOOTER                        -->
+<!-- ========================================================= -->
+<rect x="40" y="1252" width="486" height="114" rx="14" fill="#ffffff" stroke="#d5e0ee"/>
+<text x="60" y="1282" class="b">Authority stays with the owner</text>
+<text x="60" y="1308" class="s">A provider PDP/PEP decision cannot be</text>
+<text x="60" y="1331" class="s">overridden by an external enterprise permit.</text>
+
+<rect x="557" y="1252" width="486" height="114" rx="14" fill="#ffffff" stroke="#d5e0ee"/>
+<text x="577" y="1282" class="b">Nothing is exported unreviewed</text>
+<text x="577" y="1308" class="s">Every target bundle passes the release gate</text>
+<text x="577" y="1331" class="s">with its Cedar verdict and loss/waiver report.</text>
+
+<rect x="1074" y="1252" width="486" height="114" rx="14" fill="#ffffff" stroke="#d5e0ee"/>
+<text x="1094" y="1282" class="b">The PAP never evaluates live requests</text>
+<text x="1094" y="1308" class="s">It compares symbolic policies statically; only</text>
+<text x="1094" y="1331" class="s">PDPs and PEPs decide runtime requests.</text>
+
+<rect x="40" y="1384" width="1520" height="52" rx="10" fill="#efeafd" stroke="#c1b2f2"/>
+<text x="62" y="1416" class="b indigo">Core Policy IR:</text>
+<text x="198" y="1416" class="s">Normalized Policy Tree (`condition_raw`, `condition_json`, `condition_cel`, `AND`/`OR`/`NOT`, `ALLOW`/`DENY`) + Domain Vocabularies + <tspan font-weight="700" fill="#4c3299">AWS Cedar DSL &amp; SMT Analyzer</tspan>.</text>
 </svg>

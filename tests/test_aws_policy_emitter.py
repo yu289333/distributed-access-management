@@ -154,7 +154,7 @@ class AwsEmitterTests(unittest.TestCase):
         base = {'Statement': {'Effect': 'Allow', 'Action': '*', 'Resource': '*'}}
         xor_tree = parse_policy(base)
         xor_tree['operator_onChildren'] = 'XOR'
-        with self.assertRaisesRegex(ValueError, 'Policy operator must be AND, OR, or NOT'):
+        with self.assertRaisesRegex(ValueError, 'Policy operator must be AND, OR, NOT, ALLOW, or DENY'):
             emit_policy(xor_tree)
 
         and_tree = parse_policy(base)
