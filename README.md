@@ -341,7 +341,8 @@ with a reduced ordered BDD. It returns `equivalent`, `a_subset_b`, `b_subset_a`,
 `different` with a counterexample, or `unknown` when the atom sets differ or a
 budget is exceeded. Leaves are matched by provider, detail, and normalized
 expression; implications between different leaf predicates are not checked yet
-(that needs a theory solver).
+(that needs a theory solver). The stored `ALLOW` and `DENY` shorthands are
+compared as `OR` and `NOT(OR(...))` respectively.
 
 ```sh
 python -m src.compare left-tree.json right-tree.json

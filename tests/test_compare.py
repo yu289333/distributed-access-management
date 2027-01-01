@@ -94,6 +94,18 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(compare(false_tree, false_tree).result, 'equivalent')
         self.assertEqual(compare(true_tree, false_tree).result, 'b_subset_a')
 
+    def test_allow_and_deny_shorthands_match_their_expansions(self):
+        allow = group('allow', 'ALLOW', leaf('a'), leaf('b'))
+        either = group('either', 'OR', leaf('a'), leaf('b'))
+        self.assertTrue(equivalent(allow, either))
+        deny = group('deny', 'DENY', leaf('a'), leaf('b'))
+        not_either = group('not-either', 'NOT',
+                           group('either', 'OR', leaf('a'), leaf('b')))
+        self.assertTrue(equivalent(deny, not_either))
+        self.assertEqual(compare(deny, allow).result, 'different')
+        self.assertEqual(compare(group('allow', 'ALLOW'), group('false', 'OR')).result, 'equivalent')
+        self.assertEqual(compare(group('deny', 'DENY'), group('true', 'AND')).result, 'equivalent')
+
     def test_canonicalize_preserves_equivalence_for_examples(self):
         cases = ((parse_aws, 'aws-*.json'),
                  (parse_azure, 'azure-*.json'),

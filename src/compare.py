@@ -186,22 +186,22 @@ def _tree_bdd(node, atom_index, bdd):
             return 1 if cel == 'true' else 0
         key = atom_key(node)
         if key is None:
+            if operator == 'ALLOW':
+                return 0          # empty union
+            if operator == 'DENY':
+                return 1          # NOT(OR(empty))
             return 1 if operator == 'AND' else 0
         return bdd.atom(atom_index[key])
 
     values = [_tree_bdd(child, atom_index, bdd) for child in children]
     if operator == 'NOT':
         return bdd.negate(values[0])
-    if operator == 'AND':
-        result = 1
+    if operator in ('AND', 'ALLOW', 'OR', 'DENY'):
+        union = operator in ('ALLOW', 'OR', 'DENY')
+        result = 0 if union else 1
         for value in values:
-            result = bdd.apply('and', result, value)
-        return result
-    if operator == 'OR':
-        result = 0
-        for value in values:
-            result = bdd.apply('or', result, value)
-        return result
+            result = bdd.apply('or' if union else 'and', result, value)
+        return bdd.negate(result) if operator == 'DENY' else result
     raise ValueError(f'Unsupported operator: {operator}')
 
 
