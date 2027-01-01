@@ -1,0 +1,16 @@
+[package]
+name = "pap-importers"
+description = "Provider JSON importers that translate cloud policies into the PAP neutral IR"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pap-ir = { path = "../pap-ir" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[[bin]]
+name = "pap-import"
+path = "src/bin/pap-import.rs"
